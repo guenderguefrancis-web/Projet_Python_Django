@@ -1,0 +1,6 @@
+# Fichiers sensibles — ne JAMAIS committer
+.env
+*.env.local
+env
+
+
