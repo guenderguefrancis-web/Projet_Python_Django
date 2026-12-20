@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Mon profil{% endblock %}
+{% block content %}
+<div class="row g-4 justify-content-center">
+  <div class="col-12 col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h5 mb-3">Mon profil</h1>
+        <dl class="mb-0">
+          <dt>Nom</dt><dd>{{ user.nom }}</dd>
+          <dt>Matricule</dt><dd>{{ user.matricule }}</dd>
+          <dt>E-mail</dt><dd>{{ user.email }}</dd>
+          {% if user.filiere %}<dt>Filière</dt><dd>{{ user.get_filiere_display }}</dd>{% endif %}
+          <dt>Rôle</dt><dd class="mb-0">{{ user.get_role_display }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Changer mon mot de passe</h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/_formulaire.html" %}
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

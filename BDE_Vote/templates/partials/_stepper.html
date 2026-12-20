@@ -1,0 +1,12 @@
+{# Bandeau ① Préparation → ② Campagne → ③ Vote → ④ Résultats #}
+{# Variables attendues : etape (code du statut) et etape_num (1 à 4) #}
+<div class="bg-white border-bottom">
+  <div class="container py-2">
+    <ol class="stepper list-unstyled d-flex justify-content-between mb-0" aria-label="Étapes de l'élection">
+      {% include "partials/_etape.html" with num=1 label="Préparation" %}
+      {% include "partials/_etape.html" with num=2 label="Campagne" %}
+      {% include "partials/_etape.html" with num=3 label="Vote" %}
+      {% include "partials/_etape.html" with num=4 label="Résultats" %}
+    </ol>
+  </div>
+</div>

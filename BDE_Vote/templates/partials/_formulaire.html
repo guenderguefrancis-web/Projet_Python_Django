@@ -1,0 +1,12 @@
+{# Affiche un formulaire Bootstrap : erreurs générales puis chaque champ #}
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+{% for champ in form %}
+  <div class="mb-3">
+    <label for="{{ champ.id_for_label }}" class="form-label">{{ champ.label }}</label>
+    {{ champ }}
+    {% for erreur in champ.errors %}<div class="text-danger small mt-1">{{ erreur }}</div>{% endfor %}
+    {% if champ.help_text %}<div class="form-text">{{ champ.help_text|safe }}</div>{% endif %}
+  </div>
+{% endfor %}

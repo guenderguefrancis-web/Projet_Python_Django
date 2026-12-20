@@ -1,0 +1,7 @@
+{# Une étape du bandeau : terminée, en cours ou à venir #}
+<li class="stepper-item text-center flex-fill
+    {% if num < etape_num %}is-done{% elif num == etape_num %}is-active{% else %}is-todo{% endif %}"
+    {% if num == etape_num %}aria-current="step"{% endif %}>
+  <span class="stepper-dot">{% if num < etape_num %}✓{% else %}{{ num }}{% endif %}</span>
+  <span class="stepper-label d-block">{{ label }}</span>
+</li>

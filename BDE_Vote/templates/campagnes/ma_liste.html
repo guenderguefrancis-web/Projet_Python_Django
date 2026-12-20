@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Ma liste{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <h1 class="h5 mb-0">Fiche de la liste</h1>
+          <span class="badge {{ candidature.classe_badge }}">{{ candidature.get_statut_display }}</span>
+        </div>
+
+        {% if not modifiable %}
+          <div class="alert alert-secondary">
+            {% if candidature.statut == "REJETEE" %}Votre candidature a été rejetée.
+            {% else %}Le vote est ouvert : la fiche n'est plus modifiable.{% endif %}
+          </div>
+        {% endif %}
+
+        {% if candidature.logo %}
+          <img src="{{ candidature.logo.url }}" alt="Logo actuel" class="rounded mb-3" style="width:96px;height:96px;object-fit:cover;">
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% include "partials/_formulaire.html" %}
+          {% if modifiable %}<button type="submit" class="btn btn-primary">Enregistrer la fiche</button>{% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <h2 class="h5 mb-0">Programme</h2>
+          {% if programme %}<span class="badge {{ programme.classe_badge }}">{{ programme.get_statut_display }}</span>
+          {% else %}<span class="badge bg-secondary">Pas encore rédigé</span>{% endif %}
+        </div>
+        {% if programme.statut == "A_CORRIGER" %}
+          <div class="alert alert-danger">L'administrateur demande une correction de votre programme.</div>
+        {% elif programme.statut == "SOUMIS" %}
+          <p class="text-muted">Votre programme est en cours de validation.</p>
+        {% elif programme.statut == "VALIDE" %}
+          <p class="text-muted">Votre programme est validé et visible par les étudiants.</p>
+        {% endif %}
+        <a class="btn btn-outline-primary" href="{% url 'campagnes:programme' %}">
+          {% if programme.modifiable or not programme %}Rédiger / modifier le programme{% else %}Consulter le programme{% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Voter{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width: 640px;">
+  <h1 class="h4 mb-1">Votre bulletin</h1>
+  <p class="text-muted">
+    Choisissez une liste ou le vote blanc. Vous pourrez vérifier votre choix avant de valider.
+    <a href="{% url 'campagnes:listes' %}" target="_blank" rel="noopener">Relire les programmes</a>
+  </p>
+
+  <form method="post" action="{% url 'vote:confirmer' %}">
+    {% csrf_token %}
+    <div class="list-group mb-4">
+      {% for c in candidatures %}
+        <label class="list-group-item d-flex gap-3 align-items-center py-3">
+          <input class="form-check-input flex-shrink-0 fs-4 mt-0" type="radio" name="choix" value="{{ c.pk }}" required>
+          {% if c.logo %}
+            <img src="{{ c.logo.url }}" alt="" class="rounded" style="width:48px;height:48px;object-fit:cover;">
+          {% endif %}
+          <span>
+            <span class="fw-semibold d-block">{{ c.nom_liste }}</span>
+            {% if c.slogan %}<span class="text-muted small">« {{ c.slogan }} »</span>{% endif %}
+          </span>
+        </label>
+      {% endfor %}
+      <label class="list-group-item d-flex gap-3 align-items-center py-3 bg-light">
+        <input class="form-check-input flex-shrink-0 fs-4 mt-0" type="radio" name="choix" value="blanc" required>
+        <span class="fw-semibold">Vote blanc</span>
+      </label>
+    </div>
+    <button type="submit" class="btn btn-primary btn-action w-100">Continuer</button>
+  </form>
+</div>
+{% endblock %}

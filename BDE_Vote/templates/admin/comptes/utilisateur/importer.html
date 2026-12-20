@@ -1,0 +1,80 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Accueil</a> ›
+  <a href="{% url 'admin:comptes_utilisateur_changelist' %}">Utilisateurs</a> ›
+  Importer des étudiants
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+
+{% if rapport %}
+  <h2>Import terminé</h2>
+  <ul>
+    <li><strong>{{ rapport.crees|length }}</strong> compte(s) créé(s)</li>
+    <li><strong>{{ rapport.deja_existants }}</strong> compte(s) déjà existant(s) (non modifiés)</li>
+    {% if rapport.election %}
+      <li><strong>{{ rapport.nouvelles_inscriptions }}</strong> inscription(s) ajoutée(s) à « {{ rapport.election.titre }} »
+          ({{ rapport.deja_inscrits }} déjà inscrit(s))</li>
+    {% endif %}
+  </ul>
+
+  {% if rapport.crees %}
+    <p style="background:#fff3cd;border:1px solid #e0c36a;padding:10px;">
+      <strong>Conservez ce fichier maintenant.</strong> Les mots de passe provisoires ne seront plus jamais affichés
+      (ils sont enregistrés sous forme chiffrée). Remettez-les aux étudiants : ils pourront les changer dans « Mon profil ».
+    </p>
+    <p><a class="button default" download="identifiants_etudiants.csv"
+          href="data:text/csv;charset=utf-8;base64,{{ csv_base64 }}">Télécharger les identifiants (CSV)</a></p>
+    <table>
+      <thead><tr><th>Matricule</th><th>Nom</th><th>E-mail</th><th>Mot de passe provisoire</th></tr></thead>
+      <tbody>
+      {% for c in rapport.crees %}
+        <tr><td>{{ c.matricule }}</td><td>{{ c.nom }}</td><td>{{ c.email }}</td><td><code>{{ c.mot_de_passe }}</code></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  <p><a href="{% url 'admin:comptes_utilisateur_changelist' %}">← Retour à la liste des utilisateurs</a></p>
+
+{% else %}
+  {% if erreurs %}
+    <div class="errornote">
+      {{ erreurs|length }} erreur(s) dans le fichier : <strong>rien n'a été importé</strong>. Corrigez-les puis réimportez.
+    </div>
+    <table>
+      <thead><tr><th>Ligne</th><th>Problème</th></tr></thead>
+      <tbody>{% for numero, message in erreurs %}<tr><td>{{ numero }}</td><td>{{ message }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <br>
+  {% endif %}
+
+  <p>
+    Importez un fichier <strong>.csv</strong> ou <strong>.xlsx</strong> avec les colonnes
+    <code>matricule</code>, <code>nom</code>, <code>email</code> et, facultativement, <code>filiere</code>
+    (ex. <code>L2BD</code>). Chaque nouvel étudiant reçoit un mot de passe provisoire aléatoire.
+    Un matricule déjà existant n'est pas modifié. Maximum {{ max_lignes }} lignes par import
+    (au-delà : commande <code>python manage.py importer_etudiants</code>).
+  </p>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <fieldset class="module aligned">
+      {% for champ in form %}
+        <div class="form-row">
+          {{ champ.errors }}
+          <label for="{{ champ.id_for_label }}"{% if champ.field.required %} class="required"{% endif %}>{{ champ.label }} :</label>
+          {{ champ }}
+          {% if champ.help_text %}<div class="help">{{ champ.help_text }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </fieldset>
+    <div class="submit-row"><input type="submit" class="default" value="Importer"></div>
+  </form>
+{% endif %}
+
+</div>
+{% endblock %}

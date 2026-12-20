@@ -1,0 +1,23 @@
+# Environnement virtuel
+env/
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Base de données locale et fichiers téléversés (logos, programmes PDF)
+db.sqlite3
+media/
+
+# Fichiers d'identifiants générés par l'import des étudiants (mots de passe provisoires !)
+identifiants*.csv
+identifiants*.xlsx
+
+# Secrets et éditeur
+.env
+.vscode/
+.idea/
+*.log
+staticfiles/
