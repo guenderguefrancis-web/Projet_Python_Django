@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Élections{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre="Élections" surtitre="Administration" %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <a class="btn btn-primary" href="{% url 'gestion:election_creer' %}">Nouvelle élection</a>
+</div>
+<div class="card"><div class="card-body">
+  <table class="table table-fiches">
+    <thead><tr><th>Titre</th><th>Campagne</th><th>Vote</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    {% for e in elections %}
+      <tr>
+        <td data-titre="Titre">{{ e.titre }} ({{ e.annee_universitaire }})</td>
+        <td data-titre="Campagne">{{ e.date_campagne|date:"d/m/Y" }}</td>
+        <td data-titre="Vote">{{ e.debut_vote|date:"d/m/Y H:i" }} → {{ e.fin_vote|date:"d/m/Y H:i" }}</td>
+        <td data-titre="Statut">{{ e.get_statut_display }}</td>
+        <td data-titre="">{% if e.programmes_modifiables %}<a href="{% url 'gestion:election_modifier' e.pk %}">Modifier</a>{% else %}Verrouillée{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td>Aucune élection.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+<p class="small text-muted mt-2">L'élection en cours est celle dont la campagne commence le plus tard.</p>
+{% endblock %}

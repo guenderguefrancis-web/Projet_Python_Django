@@ -5,10 +5,32 @@ from elections.models import Election
 from .models import Candidature, Programme
 
 
-class ProgrammeInline(admin.StackedInline):
+class VerrouVoteMixin:
+    """Une fois le vote ouvert, listes et programmes sont en lecture seule dans /admin/."""
+
+    def _election(self, obj):
+        return obj.election if isinstance(obj, Candidature) else obj.candidature.election
+
+    def has_change_permission(self, request, obj=None):
+        if obj is not None and not self._election(obj).programmes_modifiables:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and not self._election(obj).programmes_modifiables:
+            return False
+        return super().has_delete_permission(request, obj)
+
+
+class ProgrammeInline(VerrouVoteMixin, admin.StackedInline):
     model = Programme
     extra = 0
     max_num = 1
+
+    def has_add_permission(self, request, obj=None):
+        if obj is not None and not obj.election.programmes_modifiables:
+            return False
+        return super().has_add_permission(request, obj)
 
 
 def _vote_deja_ouvert(modeladmin, request, election):
@@ -23,11 +45,17 @@ def _vote_deja_ouvert(modeladmin, request, election):
 
 
 @admin.register(Candidature)
-class CandidatureAdmin(admin.ModelAdmin):
+class CandidatureAdmin(VerrouVoteMixin, admin.ModelAdmin):
     list_display = ("nom_liste", "election", "directeur_campagne", "statut")
     list_filter = ("election", "statut")
     search_fields = ("nom_liste", "directeur_campagne__nom", "directeur_campagne__matricule")
     inlines = [ProgrammeInline]
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "election":
+            kwargs["queryset"] = Election.objects.filter(
+                statut__in=[Election.Statut.PREPARATION, Election.Statut.CAMPAGNE])
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
     actions = ["valider_candidatures", "rejeter_candidatures"]
 
     @admin.action(description="Valider les candidatures sélectionnées")
@@ -54,7 +82,7 @@ class CandidatureAdmin(admin.ModelAdmin):
 
 
 @admin.register(Programme)
-class ProgrammeAdmin(admin.ModelAdmin):
+class ProgrammeAdmin(VerrouVoteMixin, admin.ModelAdmin):
     list_display = ("candidature", "statut")
     list_filter = ("statut", "candidature__election")
     search_fields = ("candidature__nom_liste",)
@@ -85,3 +113,10 @@ class ProgrammeAdmin(admin.ModelAdmin):
     @admin.action(description="Demander une correction (programmes soumis)")
     def demander_correction(self, request, queryset):
         self._decider(request, queryset, Programme.Statut.A_CORRIGER, "renvoyé(s) pour correction")
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        # Pas de nouveau programme pour une élection dont le vote est ouvert
+        if db_field.name == "candidature":
+            kwargs["queryset"] = Candidature.objects.filter(
+                election__statut__in=[Election.Statut.PREPARATION, Election.Statut.CAMPAGNE])
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)

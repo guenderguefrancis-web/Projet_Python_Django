@@ -1,25 +1,46 @@
 {% extends "base.html" %}
-{% block title %}Accueil{% endblock %}
+{% block title %}Mon espace{% endblock %}
+{% block banniere %}<div class="bandeau"><div class="container page"><p class="sur-titre">{{ user.get_role_display }}</p><h1>Bonjour {{ user.nom }}</h1></div></div>{% endblock %}
+
 {% block content %}
-  {% if election %}
-    <div class="text-center mb-4">
-      <h1 class="h3 mb-1">{{ election.titre }}</h1>
-      <p class="text-muted mb-0">Année universitaire {{ election.annee_universitaire }}</p>
-    </div>
-  {% endif %}
+{% if election %}
+  <p class="text-muted">{{ election.titre }} · {{ election.annee_universitaire }}</p>
+  {% include "partials/_stepper.html" %}
+{% endif %}
 
-  {# Carte d'action principale : une seule action mise en avant à la fois #}
-  <div class="card shadow-sm border-{{ carte.classe }} mx-auto" style="max-width: 640px;">
-    <div class="card-body text-center p-4 p-md-5">
-      <h2 class="h4 mb-3">{{ carte.titre }}</h2>
-      <p class="lead mb-4">{{ carte.texte }}</p>
-      {% if carte.bouton and carte.url %}
-        <a class="btn btn-{{ carte.classe }} btn-action" href="{{ carte.url }}">{{ carte.bouton }}</a>
-      {% endif %}
-    </div>
+{% if candidatures %}
+  <div class="stories" aria-label="Listes candidates">
+    {% for c in candidatures %}
+      <a class="story" href="{% url 'campagnes:detail' c.pk %}">
+        <span class="anneau-liste">{% include "partials/_avatar.html" with liste=c %}</span><span>{{ c.nom_liste }}</span>
+      </a>
+    {% endfor %}
   </div>
+{% endif %}
 
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card h-100"><div class="card-body text-center">
+      <h2>{{ carte.titre }}</h2>
+      <p class="lead">{{ carte.texte }}</p>
+      {% if echeance %}<p>{{ echeance_titre }} <strong>{{ echeance|timeuntil }}</strong></p>{% endif %}
+      {% if carte.bouton and carte.url %}<a class="btn btn-primary btn-action" href="{{ carte.url }}">{{ carte.bouton }}</a>{% endif %}
+    </div></div>
+  </div>
   {% if election %}
-    <p class="text-center mt-3"><a href="{% url 'calendrier' %}">Voir le calendrier de l'élection</a></p>
+  <div class="col-12 col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Ma participation</h2>
+      <p>{% if not inscription %}<span class="badge bg-secondary">Non inscrit sur la liste électorale</span>
+         {% elif inscription.indicateur_a_vote %}<span class="badge bg-success">Vote enregistré</span>
+         {% else %}<span class="badge bg-warning text-dark">Pas encore voté</span>{% endif %}</p>
+      <h2 class="h5">Dates importantes</h2>
+      <p class="mb-1">Campagne : {{ election.date_campagne|date:"j F Y" }}</p>
+      <p class="mb-1">Ouverture du vote : {{ election.debut_vote|date:"j F Y, H\hi" }}</p>
+      <p>Fermeture du vote : {{ election.fin_vote|date:"j F Y, H\hi" }}</p>
+      <a href="{% url 'calendrier' %}">Voir le calendrier</a>
+    </div></div>
+  </div>
   {% endif %}
+</div>
 {% endblock %}

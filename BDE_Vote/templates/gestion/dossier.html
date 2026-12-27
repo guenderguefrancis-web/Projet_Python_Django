@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ liste.nom_liste }}{% endblock %}
+{% block content %}
+<a class="small" href="{% url 'gestion:candidatures' %}">← Toutes les listes</a>
+<div class="row g-3 mt-0">
+  <div class="col-12 col-lg-5"><div class="card h-100"><div class="card-body">
+    <div class="d-flex gap-3 align-items-center mb-3">
+      {% include "partials/_avatar.html" with liste=liste %}
+      <div><h1 class="h4 mb-1">{{ liste.nom_liste }}</h1><span class="badge {{ liste.classe_badge }}">{{ liste.get_statut_display }}</span></div>
+    </div>
+    <p class="mb-1">{{ liste.slogan }}</p>
+    <p class="small text-muted">Directeur : {{ liste.directeur_campagne.nom }} ({{ liste.directeur_campagne.matricule }}) · {{ liste.directeur_campagne.email }}</p>
+    {% if liste.liste_membres %}<h2 class="h6">Membres</h2><ul>{% for m in liste.liste_membres %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% if liste.election.programmes_modifiables %}
+      <form method="post" class="d-flex gap-2 flex-wrap">
+        {% csrf_token %}
+        <button class="btn btn-primary" name="action" value="valider_liste">Valider la candidature</button>
+        <button class="btn btn-outline-danger" name="action" value="rejeter_liste">Rejeter</button>
+      </form>
+    {% endif %}
+  </div></div></div>
+  <div class="col-12 col-lg-7"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Programme {% if programme %}<span class="badge {{ programme.classe_badge }}">{{ programme.get_statut_display }}</span>{% endif %}</h2>
+    {% if programme %}
+      <p>{{ programme.resume|linebreaksbr|default:"Pas de résumé." }}</p>
+      <ul>{% for axe in programme.liste_axes %}<li>{{ axe }}</li>{% endfor %}</ul>
+      {% if programme.document_pdf %}<p><a href="{{ programme.document_pdf.url }}" target="_blank" rel="noopener">Ouvrir le PDF</a></p>{% endif %}
+      {% if programme.statut == "SOUMIS" and liste.election.programmes_modifiables %}
+        <form method="post">
+          {% csrf_token %}
+          <label class="form-label" for="commentaire">Commentaire (obligatoire pour demander une correction)</label>
+          <textarea class="form-control mb-2" id="commentaire" name="commentaire" rows="3"></textarea>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-primary" name="action" value="valider_programme">Valider le programme</button>
+            <button class="btn btn-outline-primary" name="action" value="corriger_programme">Demander une correction</button>
+          </div>
+        </form>
+      {% elif programme.commentaire_admin %}<p class="text-muted">Commentaire envoyé : {{ programme.commentaire_admin }}</p>{% endif %}
+    {% else %}<p class="text-muted">Le directeur n'a pas encore rédigé de programme.</p>{% endif %}
+  </div></div></div>
+</div>
+{% endblock %}

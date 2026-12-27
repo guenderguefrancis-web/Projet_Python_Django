@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Formulaire expiré{% endblock %}
+{% block content %}
+<div class="etroit text-center py-5">
+  <p class="sur-titre">Erreur 403</p>
+  <h1>Formulaire expiré</h1>
+  <p>Revenez à la page précédente, rechargez-la, puis recommencez.</p>
+  <a class="btn btn-primary" href="{% url 'accueil' %}">Retour à l'accueil</a>
+</div>
+{% endblock %}

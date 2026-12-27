@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page introuvable{% endblock %}
+{% block content %}
+<div class="etroit text-center py-5">
+  <p class="sur-titre">Erreur 404</p>
+  <h1>Page introuvable</h1>
+  <p>L'adresse demandée n'existe pas ou a été déplacée.</p>
+  <a class="btn btn-primary" href="{% url 'accueil' %}">Retour à l'accueil</a>
+</div>
+{% endblock %}

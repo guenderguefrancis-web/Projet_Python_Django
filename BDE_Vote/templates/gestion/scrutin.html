@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Scrutin{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre="Scrutin" surtitre="Administration" %}{% endblock %}
+
+{% block content %}
+<div class="etroit">
+  {% if election %}
+    {% include "partials/_stepper.html" %}
+    <div class="card mb-3"><div class="card-body text-center">
+      <p class="sur-titre">{{ election.get_statut_display }}</p>
+      <div class="anneau" style="--p: {{ participation|stringformat:'f' }}"><strong>{{ participation|floatformat:1 }} %</strong></div>
+      <p class="mt-2 mb-0">{{ votants }} votant(s) sur {{ inscrits }} inscrit(s)</p>
+      <a class="small" href="{% url 'gestion:scrutin' %}">Actualiser</a>
+    </div></div>
+    {% if etape == "CLOS" or etape == "RESULTATS" %}
+      <a class="btn btn-outline-primary w-100 mb-3" href="{% url 'resultats:depouillement' %}">Consulter le dépouillement</a>
+    {% endif %}
+    {% if libelle %}
+      <div class="card"><div class="card-body">
+        <h2 class="h5">{{ libelle }}</h2>
+        <p>{{ consequence }}</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="depuis" value="{{ election.statut }}">
+          <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="confirmation" value="oui" required> <span class="form-check-label">Je confirme cette action.</span></label>
+          <button class="btn btn-primary btn-action w-100">{{ libelle }}</button>
+        </form>
+      </div></div>
+    {% endif %}
+  {% else %}<p>Aucune élection. <a href="{% url 'gestion:election_creer' %}">Créer une élection</a></p>{% endif %}
+</div>
+{% endblock %}

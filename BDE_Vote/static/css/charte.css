@@ -1,0 +1,36 @@
+/* CHARTE GRAPHIQUE : toute l'identité visuelle se modifie ici.
+   Couleurs relevées sur une capture d'écran de dit.sn (valeurs approchées). */
+@font-face { font-family: "Open Sans"; font-weight: 400; font-display: swap;
+  src: url("../vendor/open-sans/open-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 700; font-display: swap;
+  src: url("../vendor/open-sans/open-sans-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  /* Couleurs principales et secondaires */
+  --dit-primaire: #004955;      /* fond du logo */
+  --dit-primaire-vif: #008080;  /* titres du site */
+  --dit-accent: #2ea3f2;        /* bleu du menu */
+  --dit-succes: #17734a;
+  --dit-danger: #b3261e;
+  /* Fonds, textes, bordures */
+  --fond: #f4f6fa;
+  --surface: #ffffff;
+  --texte: #16202e;
+  --texte-doux: #5b6676;
+  --bordure: #e2e7ef;
+  /* Typographie */
+  --police: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --titre-1: clamp(1.6rem, 1.2rem + 2vw, 2.4rem);
+  --titre-2: clamp(1.25rem, 1.1rem + .8vw, 1.6rem);
+  --titre-3: 1.1rem;
+  /* Formes, ombres, espacements, mouvement */
+  --arrondi: 0;              /* angles droits, comme sur dit.sn */
+  --arrondi-petit: 0;
+  --ombre: none;
+  --espace: 1rem;
+  --espace-section: clamp(2rem, 5vw, 4rem);
+  --transition: .18s ease;
+}
+
+/* Bootstrap : mêmes angles droits pour badges, champs, alertes et barres */
+:root { --bs-border-radius: 0; --bs-border-radius-sm: 0; --bs-border-radius-lg: 0; --bs-border-radius-pill: 0; }

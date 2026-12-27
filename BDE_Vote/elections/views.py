@@ -1,8 +1,10 @@
+from django.shortcuts import redirect
 from django.template.defaultfilters import date
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 from django.views.generic import TemplateView
 
+from campagnes.models import Candidature
 from comptes.models import Utilisateur
 
 from .models import Election, InscriptionElectorale
@@ -22,12 +24,40 @@ def quand(valeur):
 
 
 class AccueilView(TemplateView):
-    template_name = "elections/accueil.html"
+
+    def get(self, request, *args, **kwargs):
+        # L'administrateur a son propre tableau de bord
+        if request.user.is_authenticated and request.user.role == Utilisateur.Role.ADMIN:
+            return redirect("gestion:tableau")
+        return super().get(request, *args, **kwargs)
+
+    def get_template_names(self):
+        if self.request.user.is_authenticated:
+            return ["elections/accueil.html"]
+        return ["elections/presentation.html"]     # page publique
 
     def get_context_data(self, **kwargs):
         contexte = super().get_context_data(**kwargs)
         election = Election.objects.courante()
         contexte["carte"] = self.construire_carte(election)
+        if election is None or not self.request.user.is_authenticated:
+            return contexte
+
+        contexte["inscription"] = InscriptionElectorale.objects.filter(
+            election=election, electeur_inscrit=self.request.user
+        ).first()
+        if election.statut != Election.Statut.PREPARATION:
+            contexte["candidatures"] = Candidature.objects.filter(
+                election=election, statut=Candidature.Statut.VALIDEE
+            ).order_by("nom_liste")
+
+        # Compte à rebours calculé par le serveur (mis à jour à chaque chargement)
+        maintenant = timezone.now()
+        if election.statut in (Election.Statut.CAMPAGNE, Election.Statut.VOTE):
+            if maintenant < election.debut_vote:
+                contexte["echeance"], contexte["echeance_titre"] = election.debut_vote, "Ouverture du vote dans"
+            elif election.statut == Election.Statut.VOTE and maintenant < election.fin_vote:
+                contexte["echeance"], contexte["echeance_titre"] = election.fin_vote, "Fermeture du vote dans"
         return contexte
 
     def construire_carte(self, election):

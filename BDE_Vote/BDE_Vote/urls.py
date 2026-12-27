@@ -21,6 +21,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('gestion/', include('elections.gestion_urls')),
     path('', include('comptes.urls')),
     path('', include('elections.urls')),
     path('', include('campagnes.urls')),

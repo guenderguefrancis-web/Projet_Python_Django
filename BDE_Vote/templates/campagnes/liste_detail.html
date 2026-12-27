@@ -1,34 +1,25 @@
 {% extends "base.html" %}
 {% block title %}{{ candidature.nom_liste }}{% endblock %}
 {% block content %}
-  <a href="{% url 'campagnes:listes' %}" class="small">← Toutes les listes</a>
-  <div class="card shadow-sm mt-2">
-    <div class="card-body">
-      <div class="d-flex gap-3 align-items-center mb-3">
-        {% if candidature.logo %}
-          <img src="{{ candidature.logo.url }}" alt="Logo de {{ candidature.nom_liste }}" class="rounded" style="width:96px;height:96px;object-fit:cover;">
-        {% endif %}
-        <div>
-          <h1 class="h3 mb-1">{{ candidature.nom_liste }}</h1>
-          {% if candidature.slogan %}<p class="lead text-muted mb-1">« {{ candidature.slogan }} »</p>{% endif %}
-          <p class="small text-muted mb-0">Directeur de campagne : {{ candidature.directeur_campagne.nom }}</p>
-        </div>
-      </div>
-
-      <hr>
-      <h2 class="h5">Programme</h2>
-      {% if programme %}
-        {% if programme.resume %}<p>{{ programme.resume|linebreaksbr }}</p>{% endif %}
-        {% if programme.liste_axes %}
-          <h3 class="h6 mt-3">Nos axes</h3>
-          <ul>{% for axe in programme.liste_axes %}<li>{{ axe }}</li>{% endfor %}</ul>
-        {% endif %}
-        {% if programme.document_pdf %}
-          <a class="btn btn-outline-primary" href="{{ programme.document_pdf.url }}" target="_blank" rel="noopener">Télécharger le programme (PDF)</a>
-        {% endif %}
-      {% else %}
-        <p class="text-muted mb-0">Le programme sera publié après sa validation par l'administration.</p>
-      {% endif %}
-    </div>
-  </div>
+<a href="{% url 'campagnes:listes' %}" class="small">← Toutes les listes</a>
+<div class="card my-2"><div class="card-body text-center">
+  <span class="anneau-liste">{% include "partials/_avatar.html" with liste=candidature taille="avatar-grand" %}</span>
+  <h1>{{ candidature.nom_liste }}</h1>
+  {% if candidature.slogan %}<p class="lead">« {{ candidature.slogan }} »</p>{% endif %}
+  <p class="small text-muted mb-0">Directeur de campagne : {{ candidature.directeur_campagne.nom }}</p>
+</div></div>
+<div class="row g-3">
+  <div class="col-12 col-lg-8"><div class="card h-100"><div class="card-body">
+    <h2>Programme</h2>
+    {% if programme %}
+      {% if programme.resume %}<p>{{ programme.resume|linebreaksbr }}</p>{% endif %}
+      {% if programme.liste_axes %}<h3>Nos propositions</h3><ul>{% for axe in programme.liste_axes %}<li>{{ axe }}</li>{% endfor %}</ul>{% endif %}
+      {% if programme.document_pdf %}<a class="btn btn-outline-primary" href="{{ programme.document_pdf.url }}" target="_blank" rel="noopener">Programme en PDF</a>{% endif %}
+    {% else %}<p class="text-muted">Le programme sera publié après sa validation par l'administration.</p>{% endif %}
+  </div></div></div>
+  <div class="col-12 col-lg-4"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Membres</h2>
+    <ul class="mb-0">{% for membre in candidature.liste_membres %}<li>{{ membre }}</li>{% empty %}<li class="text-muted">Pas encore renseignés.</li>{% endfor %}</ul>
+  </div></div></div>
+</div>
 {% endblock %}

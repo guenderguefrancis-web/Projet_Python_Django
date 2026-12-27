@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Accueil{% endblock %}
+{% block banniere %}
+<section class="banniere{% if images.hero %} banniere-photo{% endif %}" {% if images.hero %}style="--photo: url('{% static images.hero %}')"{% endif %}>
+  <div class="container page">
+    <p class="sur-titre">Dakar Institute of Technology</p>
+    <h1>Votre voix compte pour le Bureau des Étudiants</h1>
+    <p>BDE-Vote est le service de vote en ligne des étudiants du DIT : découvrez les listes, lisez leurs programmes et votez depuis votre téléphone.</p>
+    <a class="btn btn-accent btn-action" href="{% url 'comptes:connexion' %}">Se connecter pour participer</a>
+    <p class="terminal">&gt;Codez votre futur !</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block classe_main %}accueil-public{% endblock %}
+
+{% block content %}
+{% if election %}
+<section class="bande">
+  <div class="container page">
+  <p class="sur-titre text-center mb-1">{{ election.titre }} · {{ election.annee_universitaire }}</p>
+  <p class="text-center">Étape en cours : <strong>{{ election.get_statut_display }}</strong></p>
+  {% include "partials/_stepper.html" %}
+  </div>
+</section>
+{% endif %}
+
+<section class="bande">
+  <div class="container page">
+  <div class="row g-4 align-items-center">
+    <div class="col-12 {% if images.campus %}col-lg-6{% endif %}">
+      <h2>Pourquoi voter en ligne ?</h2>
+      <p>Chaque étudiant inscrit peut voter depuis son téléphone pendant la période fixée, sans file d'attente. Le dépouillement est automatique.</p>
+      <p>Chaque liste présente son programme par son directeur de campagne. L'administration le valide avant qu'il soit visible, puis publie les résultats après la clôture.</p>
+    </div>
+    {% if images.campus %}<div class="col-12 col-lg-6"><img class="photo" src="{% static images.campus %}" alt="Campus du DIT"></div>{% endif %}
+  </div>
+  </div>
+</section>
+
+<section class="bande">
+  <div class="container page">
+  <h2 class="mb-3">Une élection en quatre temps</h2>
+  <div class="grille">
+    <div class="stat"><span class="numero">1</span><h3>Découvrir les listes</h3><span>Les candidats, leurs logos et leurs slogans.</span></div>
+    <div class="stat"><span class="numero">2</span><h3>Lire les programmes</h3><span>Résumé, propositions et document PDF.</span></div>
+    <div class="stat"><span class="numero">3</span><h3>Voter</h3><span>Une liste ou le vote blanc, avec confirmation.</span></div>
+    <div class="stat"><span class="numero">4</span><h3>Consulter les résultats</h3><span>Publiés par l'administration après la clôture.</span></div>
+  </div>
+  </div>
+</section>
+
+<section class="bande">
+  <div class="container page">
+  <h2 class="mb-3">Sécurité et confiance</h2>
+  {% if images.evenement %}<img class="photo mb-3" src="{% static images.evenement %}" alt="Activité étudiante au DIT">{% endif %}
+  <div class="grille">
+    <div class="stat"><span class="pastille-icone">{% include "partials/_icone.html" with nom="electeurs" %}</span><h3>Accès réservé</h3><span>Seuls les étudiants inscrits sur la liste électorale votent.</span></div>
+    <div class="stat"><span class="pastille-icone">{% include "partials/_icone.html" with nom="vote" %}</span><h3>Un seul vote</h3><span>Votre choix est définitif.</span></div>
+    <div class="stat"><span class="pastille-icone">{% include "partials/_icone.html" with nom="bouclier" %}</span><h3>Vote secret</h3><span>Le bulletin n'est relié à aucun étudiant.</span></div>
+    <div class="stat"><span class="pastille-icone">{% include "partials/_icone.html" with nom="cadenas" %}</span><h3>Résultats protégés</h3><span>Rien n'est public avant la publication officielle.</span></div>
+  </div>
+  </div>
+</section>
+{% endblock %}

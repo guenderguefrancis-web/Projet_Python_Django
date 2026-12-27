@@ -1,0 +1,23 @@
+{# Un seul menu, utilisé en haut (ordinateur) et en bas (téléphone) #}
+{% url 'accueil' as u_accueil %}{% url 'calendrier' as u_calendrier %}
+{% if user.is_authenticated and user.role == "ADMIN" %}
+  {% url 'gestion:tableau' as u %}{% include "partials/_lien.html" with url=u texte="Tableau" nom="accueil" %}
+  {% url 'gestion:elections' as u %}{% include "partials/_lien.html" with url=u texte="Élections" nom="calendrier" %}
+  {% url 'gestion:electeurs' as u %}{% include "partials/_lien.html" with url=u texte="Électeurs" nom="electeurs" %}
+  {% url 'gestion:candidatures' as u %}{% include "partials/_lien.html" with url=u texte="Listes" nom="listes" %}
+  {% url 'gestion:scrutin' as u %}{% include "partials/_lien.html" with url=u texte="Scrutin" nom="vote" %}
+{% else %}
+  {% include "partials/_lien.html" with url=u_accueil texte="Accueil" nom="accueil" %}
+  {% if user.is_authenticated %}
+    {% if user.role == "DIRECTEUR" %}
+      {% url 'campagnes:ma_liste' as u %}{% include "partials/_lien.html" with url=u texte="Ma liste" nom="edition" %}
+    {% endif %}
+    {% if etape_num >= 2 %}{% url 'campagnes:listes' as u %}{% include "partials/_lien.html" with url=u texte="Listes" nom="listes" %}{% endif %}
+    {% if etape == "VOTE" %}{% url 'vote:voter' as u %}{% include "partials/_lien.html" with url=u texte="Voter" nom="vote" %}{% endif %}
+    {% if etape == "RESULTATS" %}{% url 'resultats:resultats' as u %}{% include "partials/_lien.html" with url=u texte="Résultats" nom="resultats" %}{% endif %}
+  {% endif %}
+  {% include "partials/_lien.html" with url=u_calendrier texte="Calendrier" nom="calendrier" %}
+{% endif %}
+{% if user.is_authenticated %}
+  {% url 'comptes:profil' as u %}{% include "partials/_lien.html" with url=u texte="Compte" nom="compte" %}
+{% endif %}

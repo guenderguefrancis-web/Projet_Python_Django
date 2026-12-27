@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Mon profil{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre="Mon compte" surtitre=user.get_role_display %}{% endblock %}
+
 {% block content %}
-<div class="row g-4 justify-content-center">
+<div class="row g-4">
   <div class="col-12 col-md-5">
-    <div class="card shadow-sm">
+    <div class="card">
       <div class="card-body">
-        <h1 class="h5 mb-3">Mon profil</h1>
+        <h2 class="h5 mb-3">Mes informations</h2>
         <dl class="mb-0">
           <dt>Nom</dt><dd>{{ user.nom }}</dd>
           <dt>Matricule</dt><dd>{{ user.matricule }}</dd>
@@ -13,11 +15,15 @@
           {% if user.filiere %}<dt>Filière</dt><dd>{{ user.get_filiere_display }}</dd>{% endif %}
           <dt>Rôle</dt><dd class="mb-0">{{ user.get_role_display }}</dd>
         </dl>
+        <p class="small text-muted mt-3">Pour corriger ces informations, contactez l'administration.</p>
+        <form method="post" action="{% url 'comptes:deconnexion' %}">
+          {% csrf_token %}<button class="btn btn-outline-danger w-100">Se déconnecter</button>
+        </form>
       </div>
     </div>
   </div>
   <div class="col-12 col-md-6">
-    <div class="card shadow-sm">
+    <div class="card">
       <div class="card-body">
         <h2 class="h5 mb-3">Changer mon mot de passe</h2>
         <form method="post" novalidate>

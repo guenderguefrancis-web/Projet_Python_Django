@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Importer des étudiants{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre="Importer des étudiants" surtitre="Administration" %}{% endblock %}
+
+{% block content %}
+<div class="etroit">
+  <a class="small" href="{% url 'gestion:electeurs' %}">← Liste électorale</a>
+  {% if rapport %}
+    <div class="alert alert-success">
+      {{ rapport.crees|length }} compte(s) créé(s), {{ rapport.deja_existants }} déjà existant(s),
+      {{ rapport.nouvelles_inscriptions }} inscription(s) ajoutée(s).
+    </div>
+    {% if rapport.crees %}
+      <div class="alert alert-warning">Téléchargez les identifiants maintenant : les mots de passe ne seront plus affichés.</div>
+      <a class="btn btn-primary" download="identifiants_etudiants.csv" href="data:text/csv;charset=utf-8;base64,{{ csv_base64 }}">Télécharger les identifiants</a>
+    {% endif %}
+  {% else %}
+    {% if erreurs %}
+      <div class="alert alert-danger">
+        <strong>Rien n'a été importé.</strong> Corrigez ces erreurs :
+        <ul class="mb-0">{% for numero, message in erreurs %}<li>Ligne {{ numero }} : {{ message }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    <div class="card"><div class="card-body">
+      <p class="text-muted">Colonnes : matricule, nom, email, et filiere (facultative). 300 lignes au maximum.</p>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include "partials/_formulaire.html" %}
+        <button class="btn btn-primary btn-action w-100">Importer</button>
+      </form>
+    </div></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -15,8 +15,10 @@ class BootstrapMixin:
 class CandidatureForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = Candidature
-        fields = ["nom_liste", "slogan", "logo"]
-        labels = {"nom_liste": "Nom de la liste", "slogan": "Slogan", "logo": "Logo"}
+        fields = ["nom_liste", "slogan", "logo", "membres"]
+        labels = {"nom_liste": "Nom de la liste", "slogan": "Slogan", "logo": "Logo",
+                  "membres": "Membres de la liste"}
+        widgets = {"membres": forms.Textarea(attrs={"rows": 5})}
 
     def clean_nom_liste(self):
         nom = self.cleaned_data["nom_liste"].strip()
