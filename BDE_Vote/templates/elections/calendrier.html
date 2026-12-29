@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Calendrier{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre="Calendrier de l'élection" %}{% endblock %}
+
 {% block content %}
-  <h1 class="h4 mb-3">Calendrier de l'élection</h1>
+  <div class="etroit">
+  {% if election %}{% include "partials/_stepper.html" %}{% endif %}
   {% if election %}
-    <div class="card shadow-sm">
+    <div class="card">
       <ul class="list-group list-group-flush">
         <li class="list-group-item d-flex justify-content-between flex-wrap {% if etape_num == 1 %}fw-bold{% endif %}">
           <span>① Préparation</span><span>jusqu'au début de la campagne</span>
@@ -26,4 +29,5 @@
   {% else %}
     <p class="text-muted">Aucune élection n'est programmée pour le moment.</p>
   {% endif %}
+</div>
 {% endblock %}

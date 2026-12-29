@@ -33,7 +33,16 @@ class ListesView(LoginRequiredMixin, EtapeRequiseMixin, ListView):
         # Seules les listes validées sont visibles
         return Candidature.objects.filter(
             election=self.request.election, statut=Candidature.Statut.VALIDEE
-        ).order_by("nom_liste")
+        ).select_related("directeur_campagne", "programme").order_by("nom_liste")
+
+    def get_context_data(self, **kwargs):
+        contexte = super().get_context_data(**kwargs)
+        for liste in contexte["candidatures"]:
+            # Aperçu seulement si le programme est validé
+            programme = getattr(liste, "programme", None)
+            valide = programme is not None and programme.statut == Programme.Statut.VALIDE
+            liste.apercu = programme.resume if valide else ""
+        return contexte
 
 
 class ListeDetailView(LoginRequiredMixin, EtapeRequiseMixin, DetailView):

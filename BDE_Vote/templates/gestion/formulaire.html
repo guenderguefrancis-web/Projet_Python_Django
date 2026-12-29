@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }}{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre=titre surtitre="Administration" %}{% endblock %}
+
+{% block content %}
+<div class="etroit">
+  <div class="card"><div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/_formulaire.html" %}
+      <button type="submit" class="btn btn-primary btn-action w-100">{{ bouton }}</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

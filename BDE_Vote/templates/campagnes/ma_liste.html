@@ -1,12 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Ma liste{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre=candidature.nom_liste surtitre="Espace du directeur de campagne" %}{% endblock %}
+
 {% block content %}
+<div class="grille mb-3">
+  <div class="stat"><span>Candidature</span><p class="mb-0"><span class="badge {{ candidature.classe_badge }}">{{ candidature.get_statut_display }}</span></p></div>
+  <div class="stat"><span>Programme</span><p class="mb-0">{% if programme %}<span class="badge {{ programme.classe_badge }}">{{ programme.get_statut_display }}</span>{% else %}<span class="badge bg-secondary">À rédiger</span>{% endif %}</p></div>
+  <div class="stat"><span>À faire</span><p class="mb-0">{% if not programme or programme.statut == "BROUILLON" %}Rédiger puis soumettre le programme.{% elif programme.statut == "A_CORRIGER" %}Corriger puis soumettre à nouveau.{% elif programme.statut == "SOUMIS" %}Attendre la décision.{% else %}Rien : programme validé.{% endif %}</p></div>
+</div>
 <div class="row g-4">
   <div class="col-12 col-lg-7">
-    <div class="card shadow-sm">
+    <div class="card">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start mb-3">
-          <h1 class="h5 mb-0">Fiche de la liste</h1>
+          <h2 class="h5 mb-0">Fiche de la liste</h2>
           <span class="badge {{ candidature.classe_badge }}">{{ candidature.get_statut_display }}</span>
         </div>
 
@@ -31,7 +38,7 @@
   </div>
 
   <div class="col-12 col-lg-5">
-    <div class="card shadow-sm">
+    <div class="card">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start mb-3">
           <h2 class="h5 mb-0">Programme</h2>
@@ -39,7 +46,7 @@
           {% else %}<span class="badge bg-secondary">Pas encore rédigé</span>{% endif %}
         </div>
         {% if programme.statut == "A_CORRIGER" %}
-          <div class="alert alert-danger">L'administrateur demande une correction de votre programme.</div>
+          <div class="alert alert-danger">L'administrateur demande une correction : {{ programme.commentaire_admin|linebreaksbr }}</div>
         {% elif programme.statut == "SOUMIS" %}
           <p class="text-muted">Votre programme est en cours de validation.</p>
         {% elif programme.statut == "VALIDE" %}

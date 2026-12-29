@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Accès refusé{% endblock %}
+{% block content %}
+<div class="etroit text-center py-5">
+  <p class="sur-titre">Erreur 403</p>
+  <h1>Accès refusé</h1>
+  <p>Vous n'avez pas l'autorisation de voir cette page.</p>
+  <a class="btn btn-primary" href="{% url 'accueil' %}">Retour à l'accueil</a>
+</div>
+{% endblock %}

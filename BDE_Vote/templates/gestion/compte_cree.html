@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Compte créé{% endblock %}
+{% block content %}
+<div class="etroit card"><div class="card-body text-center">
+  <h1>Compte du directeur créé</h1>
+  <p>Notez ces identifiants maintenant : le mot de passe ne sera plus affiché.</p>
+  <p>Matricule : <code class="fs-5">{{ directeur.matricule }}</code><br>Mot de passe provisoire : <code class="fs-5">{{ mot_de_passe }}</code></p>
+  <a class="btn btn-primary" href="{% url 'gestion:dossier' liste.pk %}">Voir le dossier de la liste</a>
+</div></div>
+{% endblock %}

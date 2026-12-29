@@ -1,14 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Vote enregistré{% endblock %}
 {% block content %}
-<div class="card shadow-sm border-success mx-auto" style="max-width: 640px;">
-  <div class="card-body text-center p-4 p-md-5">
-    <div class="display-4 text-success mb-2">✓</div>
-    <h1 class="h4 mb-3">Votre vote a été enregistré</h1>
-    <p class="lead mb-4">
-      Merci d'avoir participé. Votre vote est secret : il n'est relié ni à votre nom ni à votre matricule.
-    </p>
-    <a class="btn btn-primary" href="{% url 'accueil' %}">Retour à l'accueil</a>
-  </div>
-</div>
+<div class="etroit card"><div class="card-body text-center py-5">
+  <div class="succes" aria-hidden="true">✓</div>
+  <h1>Votre vote a été enregistré</h1>
+  <p class="lead">Merci d'avoir participé. Votre vote est secret : il n'est relié ni à votre nom ni à votre matricule.</p>
+  <a class="btn btn-primary btn-action" href="{% url 'accueil' %}">Retour au tableau de bord</a>
+</div></div>
 {% endblock %}

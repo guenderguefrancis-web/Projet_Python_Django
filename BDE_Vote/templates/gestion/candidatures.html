@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Candidatures{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre="Listes candidates" surtitre="Administration" %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  {% if election.programmes_modifiables %}<a class="btn btn-primary" href="{% url 'gestion:candidature_creer' %}">Nouvelle liste</a>{% endif %}
+</div>
+<div class="card"><div class="card-body">
+  <table class="table table-fiches">
+    <thead><tr><th>Liste</th><th>Directeur</th><th>Candidature</th><th>Programme</th><th></th></tr></thead>
+    <tbody>
+    {% for c in candidatures %}
+      <tr>
+        <td data-titre="Liste">{{ c.nom_liste }}</td>
+        <td data-titre="Directeur">{{ c.directeur_campagne.nom }}</td>
+        <td data-titre="Candidature"><span class="badge {{ c.classe_badge }}">{{ c.get_statut_display }}</span></td>
+        <td data-titre="Programme">{% if c.programme %}<span class="badge {{ c.programme.classe_badge }}">{{ c.programme.get_statut_display }}</span>{% else %}—{% endif %}</td>
+        <td data-titre=""><a href="{% url 'gestion:dossier' c.pk %}">Ouvrir le dossier</a></td>
+      </tr>
+    {% empty %}<tr><td>Aucune liste pour cette élection.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

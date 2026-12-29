@@ -21,6 +21,7 @@ class Candidature(models.Model):
     election = models.ForeignKey(Election, on_delete=models.PROTECT, related_name="candidatures")
     nom_liste = models.CharField(max_length=100)
     slogan = models.CharField(max_length=255, blank=True)
+    membres = models.TextField(blank=True, help_text="Un membre par ligne. Exemple : Awa Diop - Présidente")
     logo = models.ImageField(upload_to="logos/", blank=True, validators=[valider_taille_5mo])
     directeur_campagne = models.ForeignKey(
         Utilisateur,
@@ -41,6 +42,10 @@ class Candidature(models.Model):
 
     def __str__(self):
         return self.nom_liste
+
+    @property
+    def liste_membres(self):
+        return [ligne.strip() for ligne in self.membres.splitlines() if ligne.strip()]
 
     @property
     def modifiable(self):
@@ -72,6 +77,7 @@ class Programme(models.Model):
         validators=[FileExtensionValidator(["pdf"]), valider_taille_5mo],
     )
     statut = models.CharField(max_length=20, choices=Statut.choices, default=Statut.BROUILLON)
+    commentaire_admin = models.TextField("Commentaire de l'administration", blank=True)
 
     def __str__(self):
         return f"Programme de {self.candidature}"
