@@ -21,7 +21,9 @@
     {% endif %}
   </ul>
 
-  {% if rapport.crees %}
+  {% if rapport.par_email %}
+    <p>{{ rapport.envoyes }} e-mail(s) de première connexion envoyé(s), {{ rapport.echecs|length }} échec(s).</p>
+  {% elif rapport.crees %}
     <p style="background:#fff3cd;border:1px solid #e0c36a;padding:10px;">
       <strong>Conservez ce fichier maintenant.</strong> Les mots de passe provisoires ne seront plus jamais affichés
       (ils sont enregistrés sous forme chiffrée). Remettez-les aux étudiants : ils pourront les changer dans « Mon profil ».

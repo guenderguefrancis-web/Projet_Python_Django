@@ -47,6 +47,8 @@ class CandidatureCreationForm(StyleMixin, forms.Form):
     matricule = forms.CharField(label="Matricule du nouveau directeur", max_length=20, required=False)
     nom = forms.CharField(label="Nom complet", max_length=100, required=False)
     email = forms.EmailField(label="E-mail", required=False)
+    envoyer = forms.BooleanField(label="Envoyer au nouveau directeur le lien de connexion par e-mail",
+                                 required=False, initial=True)
     inscrire = forms.BooleanField(label="Inscrire ce directeur sur la liste électorale", required=False, initial=True)
 
     def __init__(self, election, *args, **kwargs):

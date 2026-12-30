@@ -1,7 +1,11 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
+from django.contrib.auth.forms import (AuthenticationForm, PasswordChangeForm, PasswordResetForm,
+                                       SetPasswordForm)
 
 from elections.models import Election
+
+from .models import Utilisateur
+from .securite import connexion_bloquee
 
 
 class BootstrapFormMixin:
@@ -19,6 +23,11 @@ class ConnexionForm(BootstrapFormMixin, AuthenticationForm):
         "inactive": "Ce compte est désactivé.",
     }
 
+    def clean(self):
+        if connexion_bloquee(self.request, self.cleaned_data.get("username", "")):
+            raise forms.ValidationError("Trop d'essais. Réessayez dans 15 minutes.")
+        return super().clean()
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].label = "Matricule"
@@ -28,6 +37,16 @@ class ConnexionForm(BootstrapFormMixin, AuthenticationForm):
 
 class ChangementMotDePasseForm(BootstrapFormMixin, PasswordChangeForm):
     pass
+
+
+class NouveauMotDePasseForm(BootstrapFormMixin, SetPasswordForm):
+    pass
+
+
+class DemandeLienForm(BootstrapFormMixin, PasswordResetForm):
+    def get_users(self, email):
+        # Inclut les comptes importés qui n'ont pas encore de mot de passe
+        return Utilisateur.objects.filter(email__iexact=email, is_active=True)
 
 
 # ---------- Import des étudiants (admin) ----------
@@ -43,6 +62,10 @@ class ImportEtudiantsForm(forms.Form):
         queryset=Election.objects.exclude(statut__in=[Election.Statut.CLOS, Election.Statut.RESULTATS]),
         required=False,
         empty_label="Ne pas inscrire (créer seulement les comptes)",
+    )
+    envoyer = forms.BooleanField(
+        label="Envoyer l'e-mail de première connexion aux nouveaux comptes",
+        required=False, initial=True,
     )
 
     def __init__(self, *args, **kwargs):

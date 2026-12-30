@@ -45,12 +45,22 @@ Couleurs relevées sur une capture d'écran de dit.sn (valeurs approchées). Pol
 
 - Photos de campus et d'événements, et fichier officiel du logo à fournir ; accord de réutilisation à demander (voir `BDE_Vote/static/images/LISEZ-MOI.md`).
 - PostgreSQL s'active par variables d'environnement (voir `POSTGRESQL.md`) ; SQLite sinon.
-- Pas de limite sur les tentatives de connexion.
+- Les compteurs de blocage sont en mémoire : ils repartent à zéro au redémarrage du serveur.
 - Pour un déploiement : définir DJANGO_SECRET_KEY, DJANGO_DEBUG=0, DJANGO_ALLOWED_HOSTS
   et faire servir les fichiers statiques et téléversés par le serveur web.
 - L'administration technique Django (/admin/) garde son apparence et son JavaScript d'origine.
 
 Ajoutés après le premier compte rendu : `static/images/branding/logo-dit.png` et `static/vendor/open-sans/`.
+
+## E-mails et sécurité
+
+- Lien de première connexion envoyé à l'import (site et /admin/), renvoi depuis la liste électorale,
+  page « Première connexion ou mot de passe oublié ». Voir `EMAILS.md`.
+- Après connexion, un électeur arrive directement sur son bulletin si le vote est ouvert.
+- Blocage 15 minutes après 5 échecs de connexion, déconnexion après 30 minutes d'inactivité,
+  pages de vote non mises en cache, taille des fichiers limitée, réglages HTTPS si DEBUG est désactivé.
+- La commande `importer_etudiants` n'envoie pas d'e-mail.
+- Tests : 19 réussis sur SQLite. Envoi réel par un serveur SMTP non testé.
 
 ## Derniers ajouts
 

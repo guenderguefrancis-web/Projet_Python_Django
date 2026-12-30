@@ -7,6 +7,7 @@ from django.urls import path
 from django.views.decorators.cache import never_cache
 
 from .forms import ImportEtudiantsForm
+from .invitations import inviter_nouveaux
 from .importation import (ErreurFichier, MAX_LIGNES_WEB, identifiants_base64,
                           importer, lire_lignes, valider_lignes)
 from .models import Utilisateur
@@ -76,7 +77,9 @@ class UtilisateurAdmin(UserAdmin):
                 else:
                     rapport = importer(valides, formulaire.cleaned_data["election"])
                     contexte["rapport"] = rapport
-                    if rapport["crees"]:
+                    if rapport["crees"] and formulaire.cleaned_data["envoyer"]:
+                        inviter_nouveaux(request, rapport)
+                    elif rapport["crees"]:
                         contexte["csv_base64"] = identifiants_base64(rapport["crees"])
             except ErreurFichier as erreur:
                 formulaire.add_error("fichier", str(erreur))

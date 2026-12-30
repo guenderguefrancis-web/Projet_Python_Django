@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Créer mon mot de passe{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre="Créer mon mot de passe" surtitre="Mon accès" %}{% endblock %}
+
+{% block content %}
+<div class="etroit card"><div class="card-body">
+  {% if validlink %}
+    <form method="post">
+      {% csrf_token %}
+      {% include "partials/_formulaire.html" %}
+      <button class="btn btn-primary btn-action w-100">Enregistrer et continuer</button>
+    </form>
+  {% else %}
+    <p>Ce lien a expiré ou a déjà été utilisé.</p>
+    <a class="btn btn-primary" href="{% url 'comptes:demande_lien' %}">Recevoir un nouveau lien</a>
+  {% endif %}
+</div></div>
+{% endblock %}

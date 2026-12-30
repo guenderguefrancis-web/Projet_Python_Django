@@ -12,6 +12,12 @@ class BootstrapMixin:
             champ.widget.attrs.setdefault("class", "form-control")
 
 
+def verifier_taille(fichier, mo):
+    if fichier and fichier.size > mo * 1024 * 1024:
+        raise forms.ValidationError(f"Le fichier ne doit pas dépasser {mo} Mo.")
+    return fichier
+
+
 class CandidatureForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = Candidature
@@ -19,6 +25,9 @@ class CandidatureForm(BootstrapMixin, forms.ModelForm):
         labels = {"nom_liste": "Nom de la liste", "slogan": "Slogan", "logo": "Logo",
                   "membres": "Membres de la liste"}
         widgets = {"membres": forms.Textarea(attrs={"rows": 5})}
+
+    def clean_logo(self):
+        return verifier_taille(self.cleaned_data.get("logo"), 2)
 
     def clean_nom_liste(self):
         nom = self.cleaned_data["nom_liste"].strip()
@@ -41,3 +50,6 @@ class ProgrammeForm(BootstrapMixin, forms.ModelForm):
             "resume": forms.Textarea(attrs={"rows": 5}),
             "axes": forms.Textarea(attrs={"rows": 6, "placeholder": "Un axe par ligne"}),
         }
+
+    def clean_document_pdf(self):
+        return verifier_taille(self.cleaned_data.get("document_pdf"), 5)

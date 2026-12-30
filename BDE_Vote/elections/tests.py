@@ -1,6 +1,10 @@
 """Tests des règles métier. Lancer : python manage.py test"""
+import re
 from datetime import timedelta
 
+from django.core import mail
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -14,6 +18,7 @@ from .models import Election, InscriptionElectorale
 
 class Base(TestCase):
     def setUp(self):
+        cache.clear()
         self.admin = Utilisateur.objects.create_superuser("A1", "a@test.sn", "Admin", "Mdp-test-123")
         self.directeur = Utilisateur.objects.create_user("D1", "d@test.sn", "Awa", "Mdp-test-123", role="DIRECTEUR")
         self.etudiant = Utilisateur.objects.create_user("E1", "e@test.sn", "Moussa", "Mdp-test-123")
@@ -166,3 +171,55 @@ class AdminDjangoTests(Base):
         self.assertEqual(reponse.status_code, 403)
         programme.refresh_from_db()
         self.assertEqual(programme.resume, "Avant")
+
+
+class EmailEtSecuriteTests(Base):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+
+    def importer(self):
+        self.client.force_login(self.admin)
+        fichier = SimpleUploadedFile("e.csv", b"matricule;nom;email\nE9;Fatou;f@test.sn\n")
+        return self.client.post("/gestion/electeurs/importer/",
+                                {"fichier": fichier, "election": self.election.pk, "envoyer": "on"})
+
+    def test_import_envoie_le_lien_puis_vote_direct(self):
+        self.assertContains(self.importer(), "1 e-mail(s) de première connexion")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["f@test.sn"])
+        self.assertFalse(Utilisateur.objects.get(matricule="E9").has_usable_password())
+        lien = re.search(r"http://testserver(\S+)", mail.outbox[0].body)[1]
+        self.client.logout()
+        self.etape("VOTE")
+        page = self.client.get(lien, follow=True)
+        url = page.redirect_chain[-1][0]
+        reponse = self.client.post(url, {"new_password1": "Voter-Dit-2027!", "new_password2": "Voter-Dit-2027!"})
+        self.assertRedirects(reponse, "/voter/")
+        self.client.logout()
+        self.assertContains(self.client.get(lien), "expiré")     # lien à usage unique
+
+    def test_demande_de_lien(self):
+        for email, attendu in (("e@test.sn", 1), ("inconnu@test.sn", 1)):
+            reponse = self.client.post("/premiere-connexion/", {"email": email})
+            self.assertRedirects(reponse, "/premiere-connexion/envoye/")
+            self.assertEqual(len(mail.outbox), attendu)
+        for _ in range(5):
+            self.client.post("/premiere-connexion/", {"email": "e@test.sn"})
+        self.assertEqual(len(mail.outbox), 3)
+
+    def test_renvoi_reserve_a_l_administrateur(self):
+        inscription = self.election.inscriptions.get()
+        self.client.force_login(self.directeur)
+        self.client.post("/gestion/electeurs/", {"inscription": inscription.pk})
+        self.assertEqual(len(mail.outbox), 0)
+        self.client.force_login(self.admin)
+        self.client.post("/gestion/electeurs/", {"inscription": inscription.pk})
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_blocage_apres_cinq_echecs(self):
+        for _ in range(5):
+            self.client.post("/connexion/", {"username": "E1", "password": "faux"})
+        reponse = self.client.post("/connexion/", {"username": "E1", "password": "Mdp-test-123"})
+        self.assertContains(reponse, "Trop d")
+        self.assertNotIn("_auth_user_id", self.client.session)

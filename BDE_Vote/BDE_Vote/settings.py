@@ -16,6 +16,14 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Réglages privés lus dans BDE_Vote/.env (jamais envoyé sur GitHub). Voir .env.example
+FICHIER_ENV = BASE_DIR / '.env'
+if FICHIER_ENV.exists():
+    for ligne in FICHIER_ENV.read_text(encoding='utf-8-sig').splitlines():
+        if '=' in ligne and not ligne.lstrip().startswith('#'):
+            nom, valeur = ligne.split('=', 1)
+            os.environ.setdefault(nom.strip(), valeur.strip().strip('"'))
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -134,11 +142,35 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+if os.environ.get('EMAIL_HOST'):
+    # Envoi réel (voir EMAILS.md)
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.environ['EMAIL_HOST']
+    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+    EMAIL_USE_TLS = True
+    EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+    EMAIL_TIMEOUT = 15
+else:
+    # Développement : l'e-mail s'affiche dans le terminal
+    EMAIL_BACKEND = 'comptes.email_console.Backend'
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', os.environ.get('EMAIL_HOST_USER', 'bde-vote@localhost'))
+# Adresse publique du site, utilisée dans les liens envoyés
+SITE_URL = os.environ.get('SITE_URL', '')
+
+# Sécurité
+AUTHENTICATION_BACKENDS = ['comptes.securite.BackendLimite']   # bloque après 5 échecs
+PASSWORD_RESET_TIMEOUT = 3 * 24 * 3600      # durée de vie d'un lien : 3 jours
+SESSION_COOKIE_AGE = 30 * 60                # déconnexion après 30 minutes d'inactivité
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True      # utile sur les ordinateurs partagés
+X_FRAME_OPTIONS = 'DENY'
+if not DEBUG:
+    if SECRET_KEY.startswith('django-insecure'):
+        raise RuntimeError('Définissez DJANGO_SECRET_KEY avant de mettre le site en ligne.')
+    HTTPS = os.environ.get('DJANGO_HTTPS', '1') == '1'
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT = HTTPS
+    SECURE_HSTS_SECONDS = 3600 if HTTPS else 0
 
 # Fichiers téléversés (logos des listes, programmes PDF)
 MEDIA_URL = '/media/'

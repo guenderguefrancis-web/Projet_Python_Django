@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Recevoir mon lien{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre="Recevoir mon lien" surtitre="Mon accès" %}{% endblock %}
+
+{% block content %}
+<div class="etroit card"><div class="card-body">
+  <p>Saisissez l'e-mail que vous avez donné à l'école. Vous recevrez un lien pour créer votre mot de passe.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include "partials/_formulaire.html" %}
+    <button class="btn btn-primary btn-action w-100">Recevoir le lien</button>
+  </form>
+</div></div>
+{% endblock %}
