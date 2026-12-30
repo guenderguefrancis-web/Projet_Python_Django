@@ -1,0 +1,15 @@
+{% autoescape off %}Bonjour {{ utilisateur.nom }},
+
+Voici votre accès à BDE-Vote, le vote en ligne du Bureau des Étudiants du DIT.
+
+Votre matricule : {{ utilisateur.matricule }}
+
+Créez votre mot de passe avec ce lien personnel :
+{{ lien }}
+
+Le lien fonctionne une seule fois et expire après {{ jours }} jours.
+Ne le transférez à personne : il donne accès à votre compte, donc à votre vote.
+S'il a expiré, utilisez « Première connexion ou mot de passe oublié » sur la page de connexion.
+
+L'administration du BDE
+{% endautoescape %}

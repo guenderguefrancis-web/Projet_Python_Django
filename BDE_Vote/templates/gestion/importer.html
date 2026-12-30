@@ -10,7 +10,13 @@
       {{ rapport.crees|length }} compte(s) créé(s), {{ rapport.deja_existants }} déjà existant(s),
       {{ rapport.nouvelles_inscriptions }} inscription(s) ajoutée(s).
     </div>
-    {% if rapport.crees %}
+    {% if rapport.par_email %}
+      <div class="alert alert-success">{{ rapport.envoyes }} e-mail(s) de première connexion envoyé(s).</div>
+      {% if rapport.echecs %}
+        <div class="alert alert-danger">Non envoyés : {% for u in rapport.echecs %}{{ u.matricule }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+          Les comptes existent : renvoyez le lien depuis la liste électorale.</div>
+      {% endif %}
+    {% elif rapport.crees %}
       <div class="alert alert-warning">Téléchargez les identifiants maintenant : les mots de passe ne seront plus affichés.</div>
       <a class="btn btn-primary" download="identifiants_etudiants.csv" href="data:text/csv;charset=utf-8;base64,{{ csv_base64 }}">Télécharger les identifiants</a>
     {% endif %}

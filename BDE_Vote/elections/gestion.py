@@ -15,6 +15,7 @@ from campagnes.models import Candidature, Programme
 from comptes.forms import ImportEtudiantsForm
 from comptes.importation import (ALPHABET_MDP, ErreurFichier, identifiants_base64,
                                  importer, lire_lignes, valider_lignes)
+from comptes.invitations import envoyer_invitations, inviter_nouveaux
 from comptes.mixins import RoleRequiredMixin
 from comptes.models import Utilisateur
 from resultats.utils import pourcentage
@@ -114,6 +115,24 @@ class Electeurs(AdminMixin, TemplateView):
         contexte["page"] = Paginator(inscriptions, 25).get_page(self.request.GET.get("page"))
         return contexte
 
+    def post(self, request):
+        """Envoie (ou renvoie) le lien de connexion à un électeur, ou à tous les non connectés."""
+        inscriptions = InscriptionElectorale.objects.filter(election=Election.objects.courante())
+        numero = request.POST.get("inscription", "")
+        if numero.isdigit():
+            inscriptions = inscriptions.filter(pk=int(numero))
+        elif request.POST.get("tous") == "1":
+            inscriptions = inscriptions.filter(electeur_inscrit__last_login__isnull=True)
+        else:
+            return redirect("gestion:electeurs")
+        comptes = [i.electeur_inscrit for i in
+                   inscriptions.filter(electeur_inscrit__is_active=True).select_related("electeur_inscrit")[:300]]
+        envoyes, echecs = envoyer_invitations(request, comptes)
+        messages.success(request, f"{envoyes} e-mail(s) envoyé(s).")
+        if echecs:
+            messages.error(request, f"{len(echecs)} e-mail(s) non envoyé(s). Vérifiez la configuration (EMAILS.md).")
+        return redirect("gestion:electeurs")
+
 
 # never_cache : la page de rapport affiche des mots de passe provisoires
 @method_decorator(never_cache, name="dispatch")
@@ -134,7 +153,9 @@ class Importation(AdminMixin, View):
                 else:
                     rapport = importer(valides, formulaire.cleaned_data["election"])
                     contexte["rapport"] = rapport
-                    if rapport["crees"]:
+                    if rapport["crees"] and formulaire.cleaned_data["envoyer"]:
+                        inviter_nouveaux(request, rapport)
+                    elif rapport["crees"]:
                         contexte["csv_base64"] = identifiants_base64(rapport["crees"])
             except ErreurFichier as erreur:
                 formulaire.add_error("fichier", str(erreur))
@@ -144,6 +165,7 @@ class Importation(AdminMixin, View):
         formulaire = ImportEtudiantsForm(*args)
         formulaire.fields["fichier"].widget.attrs["class"] = "form-control"
         formulaire.fields["election"].widget.attrs["class"] = "form-select"
+        formulaire.fields["envoyer"].widget.attrs["class"] = "form-check-input d-block"
         return formulaire
 
 
@@ -192,6 +214,16 @@ class CandidatureCreation(AdminMixin, View):
                 directeur_campagne=directeur)
             if d["inscrire"]:
                 InscriptionElectorale.objects.get_or_create(election=self.election, electeur_inscrit=directeur)
+        if mot_de_passe and d["envoyer"]:
+            directeur.set_unusable_password()
+            directeur.save(update_fields=["password"])
+            envoyes, _ = envoyer_invitations(request, [directeur])
+            if envoyes:
+                messages.success(request, "Liste enregistrée. Le lien a été envoyé au directeur.")
+            else:
+                messages.error(request, "Liste enregistrée, mais l'e-mail n'est pas parti (voir EMAILS.md). "
+                                        "Le directeur peut utiliser « Première connexion ».")
+            return redirect("gestion:dossier", pk=liste.pk)
         if mot_de_passe:
             # Affiché une seule fois : seul le mot de passe haché est enregistré
             return render(request, "gestion/compte_cree.html",

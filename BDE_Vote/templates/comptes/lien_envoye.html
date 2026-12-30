@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Consultez vos e-mails{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre="Consultez vos e-mails" surtitre="Mon accès" %}{% endblock %}
+
+{% block content %}
+<div class="etroit card"><div class="card-body">
+  <p>Si cette adresse correspond à un compte, un lien vient d'être envoyé. Regardez aussi dans les courriers indésirables.</p>
+  <a class="btn btn-outline-primary" href="{% url 'comptes:connexion' %}">Retour à la connexion</a>
+</div></div>
+{% endblock %}
