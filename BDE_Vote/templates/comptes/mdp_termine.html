@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Mot de passe enregistré{% endblock %}
+{% block content %}
+<div class="etroit card"><div class="card-body">
+  <h1>Mot de passe enregistré</h1>
+  <p>Votre nouveau mot de passe est enregistré.</p>
+  <a class="btn btn-primary" href="{% url 'comptes:connexion' %}">Se connecter</a>
+</div></div>
+{% endblock %}

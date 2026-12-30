@@ -1,7 +1,9 @@
 from django.contrib import admin, messages
 from django.db.models import Count, Q
 
-from .models import Election, InscriptionElectorale
+from .journal import Action, noter
+from .models import Election, InscriptionElectorale, JournalAction
+from .regles import blocage_transition
 
 
 @admin.register(Election)
@@ -43,8 +45,14 @@ class ElectionAdmin(admin.ModelAdmin):
                     level=messages.ERROR,
                 )
                 continue
+            blocage = blocage_transition(election, nouveau_statut)
+            if blocage:
+                self.message_user(request, f"« {election.titre} » : {blocage}", level=messages.ERROR)
+                continue
             election.statut = nouveau_statut
             election.save(update_fields=["statut"])
+            noter(request.user, Action.ETAPE_CHANGEE,
+                  f"{election.titre} : {statut_actuel} → {nouveau_statut} (via /admin/)")
             self.message_user(
                 request,
                 f"« {election.titre} » : nouvelle étape « {election.get_statut_display()} ».",
@@ -73,3 +81,20 @@ class InscriptionElectoraleAdmin(admin.ModelAdmin):
     list_display = ("election", "electeur_inscrit", "indicateur_a_vote")
     list_filter = ("election", "indicateur_a_vote")
     search_fields = ("electeur_inscrit__matricule", "electeur_inscrit__nom")
+
+
+@admin.register(JournalAction)
+class JournalActionAdmin(admin.ModelAdmin):
+    """Journal en lecture seule : personne ne peut l'ajouter, le modifier ni l'effacer depuis le site."""
+    list_display = ("date", "auteur", "action", "detail")
+    list_filter = ("action",)
+    date_hierarchy = "date"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

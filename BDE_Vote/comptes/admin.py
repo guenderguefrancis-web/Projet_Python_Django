@@ -3,12 +3,15 @@ from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.core.exceptions import PermissionDenied
 from django.template.response import TemplateResponse
-from django.urls import path
+from django.urls import path, reverse
 from django.views.decorators.cache import never_cache
 
+from elections.journal import Action, noter
+
+from .courriels import MAX_COURRIELS_WEB, envoyer_identifiants
 from .forms import ImportEtudiantsForm
-from .importation import (ErreurFichier, MAX_LIGNES_WEB, identifiants_base64,
-                          importer, lire_lignes, valider_lignes)
+from .importation import (ErreurFichier, MAX_LIGNES_WEB, identifiants_base64, importer,
+                          lire_fichier, message_colonnes_ignorees, valider_lignes)
 from .models import Utilisateur
 
 
@@ -69,13 +72,20 @@ class UtilisateurAdmin(UserAdmin):
 
         if request.method == "POST" and formulaire.is_valid():
             try:
-                lignes = lire_lignes(formulaire.cleaned_data["fichier"])
+                lignes, ignorees = lire_fichier(formulaire.cleaned_data["fichier"])
                 valides, erreurs = valider_lignes(lignes)
-                if erreurs:
+                if ignorees and not formulaire.cleaned_data["ignorer_colonnes"]:
+                    formulaire.add_error("ignorer_colonnes", message_colonnes_ignorees(ignorees))
+                elif erreurs:
                     contexte["erreurs"] = erreurs
                 else:
                     rapport = importer(valides, formulaire.cleaned_data["election"])
+                    noter(request.user, Action.IMPORT_ETUDIANTS,
+                          f"{len(rapport['crees'])} créé(s), {rapport['deja_existants']} existant(s) (via /admin/)")
                     contexte["rapport"] = rapport
+                    if rapport["crees"] and formulaire.cleaned_data["envoyer_courriels"]:
+                        if len(rapport["crees"]) <= MAX_COURRIELS_WEB:
+                            envoyer_identifiants(rapport["crees"], request.build_absolute_uri(reverse("comptes:connexion")))
                     if rapport["crees"]:
                         contexte["csv_base64"] = identifiants_base64(rapport["crees"])
             except ErreurFichier as erreur:

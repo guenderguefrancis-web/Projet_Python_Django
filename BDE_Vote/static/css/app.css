@@ -182,3 +182,19 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .elue .sur-titre { color: #9fd4fa; }
 .elue .score { font-size: clamp(3rem, 12vw, 5rem); font-weight: 700; line-height: 1.1; margin: .5rem 0 0; }
 .elue .avatar { background: var(--dit-primaire-vif); }
+
+
+/* Impression / PDF : seulement le contenu (résultats, listes...) */
+@media print {
+  .entete, .onglets, .pied, .sans-impression, .btn, .alert-warning .btn { display: none !important; }
+  body { background: #fff !important; }
+  .bandeau { background: #fff !important; color: #000 !important; padding: 0 0 .5rem !important; border-bottom: 2px solid #004955; }
+  .bandeau h1, .bandeau .sur-titre { color: #004955 !important; }
+  main, .page, .etroit { max-width: 100% !important; padding: 0 !important; }
+  .card { border: 1px solid #999 !important; break-inside: avoid; }
+  .elue { background: #fff !important; color: #000 !important; border: 2px solid #004955 !important; break-inside: avoid; }
+  .elue * { color: #000 !important; }
+  .progress { border: 1px solid #999; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .progress-bar { background: #004955 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  a { color: #000 !important; text-decoration: none !important; }
+}

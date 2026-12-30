@@ -75,3 +75,34 @@ class InscriptionElectorale(models.Model):
 
     def __str__(self):
         return f"{self.electeur_inscrit} – {self.election}"
+
+
+class JournalAction(models.Model):
+    """Trace des actions de l'administration (qui a fait quoi, quand).
+
+    On n'y écrit JAMAIS : un mot de passe, le choix d'un électeur, ni le moment où un électeur a voté.
+    """
+
+    class Action(models.TextChoices):
+        ELECTION_CREEE = "ELECTION_CREEE", "Élection créée"
+        CALENDRIER_MODIFIE = "CALENDRIER_MODIFIE", "Calendrier modifié"
+        ETAPE_CHANGEE = "ETAPE_CHANGEE", "Étape changée"
+        LISTE_CREEE = "LISTE_CREEE", "Liste créée"
+        LISTE_DECISION = "LISTE_DECISION", "Décision sur une liste"
+        PROGRAMME_DECISION = "PROGRAMME_DECISION", "Décision sur un programme"
+        IMPORT_ETUDIANTS = "IMPORT_ETUDIANTS", "Import d'étudiants"
+        MDP_REINITIALISE = "MDP_REINITIALISE", "Mot de passe réinitialisé"
+        COURRIELS = "COURRIELS", "E-mails envoyés"
+        RAPPEL = "RAPPEL", "Rappel de vote envoyé"
+        SAUVEGARDE = "SAUVEGARDE", "Sauvegarde"
+
+    date = models.DateTimeField(auto_now_add=True, db_index=True)
+    auteur = models.ForeignKey("comptes.Utilisateur", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    action = models.CharField(max_length=30, choices=Action.choices)
+    detail = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+
+    def __str__(self):
+        return f"{self.date:%d/%m/%Y %H:%M} · {self.get_action_display()} · {self.detail}"

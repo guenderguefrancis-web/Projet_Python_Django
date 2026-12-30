@@ -3,6 +3,9 @@
 {% block banniere %}{% include "partials/_bandeau.html" with titre="Mon compte" surtitre=user.get_role_display %}{% endblock %}
 
 {% block content %}
+{% if user.doit_changer_mot_de_passe %}
+  <div class="alert alert-warning"><strong>Mot de passe provisoire.</strong> Choisissez maintenant un mot de passe personnel pour accéder au reste du site.</div>
+{% endif %}
 <div class="row g-4">
   <div class="col-12 col-md-5">
     <div class="card">

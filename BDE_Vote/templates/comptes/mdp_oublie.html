@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Mot de passe oublié{% endblock %}
+{% block content %}
+<div class="etroit card"><div class="card-body">
+  <h1>Mot de passe oublié</h1>
+  <p>Indiquez l'adresse e-mail de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/_formulaire.html" %}
+    <button type="submit" class="btn btn-primary w-100">Envoyer le lien</button>
+  </form>
+  <p class="small mt-3 mb-0"><a href="{% url 'comptes:connexion' %}">← Retour à la connexion</a></p>
+</div></div>
+{% endblock %}
