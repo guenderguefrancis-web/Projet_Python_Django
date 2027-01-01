@@ -182,3 +182,13 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .elue .sur-titre { color: #9fd4fa; }
 .elue .score { font-size: clamp(3rem, 12vw, 5rem); font-weight: 700; line-height: 1.1; margin: .5rem 0 0; }
 .elue .avatar { background: var(--dit-primaire-vif); }
+
+/* Mobile : onglets */
+@media (max-width: 991.98px) {
+  .avec-onglets { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
+  .barre-vote { bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
+  .banniere { min-height: calc(100vh - 68px - 4.2rem); min-height: calc(100svh - 68px - 4.2rem - env(safe-area-inset-bottom)); }
+  .onglets a { min-height: 48px; justify-content: center; font-size: .7rem; }
+  .entete .btn { display: inline-flex; align-items: center; min-height: 44px; }
+  .pied a { display: inline-block; padding: .5rem 0; }
+}

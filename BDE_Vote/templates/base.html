@@ -11,7 +11,7 @@
   <link href="{% static 'css/charte.css' %}" rel="stylesheet">
   <link href="{% static 'css/app.css' %}" rel="stylesheet">
 </head>
-<body class="d-flex flex-column min-vh-100 {% if user.is_authenticated %}avec-onglets{% endif %}">
+<body class="d-flex flex-column min-vh-100 avec-onglets">
   <header class="entete">
     <div class="container page">
       <a class="marque" href="{% url 'accueil' %}">
@@ -55,8 +55,6 @@
     </div>
   </footer>
 
-  {% if user.is_authenticated %}
-    <nav class="onglets" aria-label="Navigation mobile">{% include "partials/_liens.html" %}</nav>
-  {% endif %}
+  <nav class="onglets" aria-label="Navigation mobile">{% include "partials/_liens.html" %}</nav>
 </body>
 </html>
