@@ -99,4 +99,5 @@ python manage.py test elections.tests_mobile   # interface sur téléphone simul
 - [docs/EMAILS.md](docs/EMAILS.md) : envoyer les e-mails (Gmail, `.env`, commandes)
 - [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) : mise en production
 - [docs/REPETITION_GENERALE.md](docs/REPETITION_GENERALE.md) : essai complet avant le vrai scrutin
+- [docs/RENDER.md](docs/RENDER.md) : démonstration en ligne sur Render (offre gratuite) pour la présentation
 - [docs/MOBILE.md](docs/MOBILE.md) : interface téléphone (Bootstrap 5), test automatique, audit Lighthouse, essai sur un vrai téléphone
