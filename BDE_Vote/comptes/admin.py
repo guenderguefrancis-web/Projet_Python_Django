@@ -8,7 +8,7 @@ from django.views.decorators.cache import never_cache
 
 from elections.journal import Action, noter
 
-from .courriels import MAX_COURRIELS_WEB, envoyer_identifiants
+from .courriels import MAX_COURRIELS_WEB, adresse_du_site, envoyer_liens_aux_comptes
 from .forms import ImportEtudiantsForm
 from .importation import (ErreurFichier, MAX_LIGNES_WEB, identifiants_base64, importer,
                           lire_fichier, message_colonnes_ignorees, valider_lignes)
@@ -84,8 +84,12 @@ class UtilisateurAdmin(UserAdmin):
                           f"{len(rapport['crees'])} créé(s), {rapport['deja_existants']} existant(s) (via /admin/)")
                     contexte["rapport"] = rapport
                     if rapport["crees"] and formulaire.cleaned_data["envoyer_courriels"]:
-                        if len(rapport["crees"]) <= MAX_COURRIELS_WEB:
-                            envoyer_identifiants(rapport["crees"], request.build_absolute_uri(reverse("comptes:connexion")))
+                        if len(rapport["crees"]) > MAX_COURRIELS_WEB:
+                            contexte["courriels"] = {"trop": True, "maximum": MAX_COURRIELS_WEB}
+                        else:
+                            envoyes, echecs = envoyer_liens_aux_comptes(rapport["crees"], adresse_du_site(request))
+                            noter(request.user, Action.COURRIELS, f"{envoyes} envoyé(s), {len(echecs)} échec(s) (via /admin/)")
+                            contexte["courriels"] = {"envoyes": envoyes, "echecs": echecs}
                     if rapport["crees"]:
                         contexte["csv_base64"] = identifiants_base64(rapport["crees"])
             except ErreurFichier as erreur:

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="etroit card"><div class="card-body">
   <h1>Vérifiez votre messagerie</h1>
-  <p>Si un compte correspond à cette adresse, un e-mail avec un lien vient d'être envoyé. Le lien est valable 3 heures.</p>
+  <p>Si un compte correspond à cette adresse, un e-mail avec un lien vient d'être envoyé. Le lien ne sert qu'une fois et reste valable {{ jours }} jour{{ jours|pluralize }}.</p>
   <p class="text-muted small">Rien reçu ? Vérifiez vos courriers indésirables, ou contactez l'administration.</p>
   <a class="btn btn-primary" href="{% url 'comptes:connexion' %}">Retour à la connexion</a>
 </div></div>

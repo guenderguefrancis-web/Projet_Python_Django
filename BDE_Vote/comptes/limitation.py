@@ -12,6 +12,7 @@ FENETRE = 15 * 60
 MAX_PAR_COMPTE = 5
 MAX_PAR_IP = 30
 MAX_DEMANDES_MOT_DE_PASSE = 5
+MAX_DEMANDES_PAR_ADRESSE_EMAIL = 3
 
 MESSAGE_BLOCAGE = "Trop de tentatives. Réessayez dans 15 minutes."
 
@@ -52,3 +53,10 @@ def demande_mot_de_passe_autorisee(ip):
     cle = f"mdp-oublie:{ip}"
     _incrementer(cle)
     return cache.get(cle, 0) <= MAX_DEMANDES_MOT_DE_PASSE
+
+
+def demande_par_adresse_email_autorisee(email):
+    """Au plus 3 e-mails par adresse en 15 minutes (évite d'inonder une boîte). Faux au-delà."""
+    cle = f"mdp-oublie-email:{email.strip().lower()}"
+    _incrementer(cle)
+    return cache.get(cle, 0) <= MAX_DEMANDES_PAR_ADRESSE_EMAIL

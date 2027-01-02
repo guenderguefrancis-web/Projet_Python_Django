@@ -49,3 +49,18 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python manage.py test   # inclut les tests de concurrence du vote (ignorés sur SQLite)
+
+  mobile:
+    # Ouvre la vraie interface dans Chromium avec un écran de téléphone : pas de débordement, cibles tactiles, barre du bas
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: BDE_Vote
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python manage.py test elections.tests_mobile -v 2

@@ -59,6 +59,10 @@ class CandidatureCreationForm(StyleMixin, forms.Form):
     nom = forms.CharField(label="Nom complet", max_length=100, required=False)
     email = forms.EmailField(label="E-mail", required=False)
     inscrire = forms.BooleanField(label="Inscrire ce directeur sur la liste électorale", required=False, initial=True)
+    envoyer_courriel = forms.BooleanField(
+        label="Envoyer au nouveau directeur un e-mail avec son lien de première connexion",
+        required=False, initial=True,
+        help_text="Seulement si un nouveau compte est créé. Le mot de passe provisoire n'est jamais envoyé par e-mail.")
 
     def __init__(self, election, *args, **kwargs):
         super().__init__(*args, **kwargs)

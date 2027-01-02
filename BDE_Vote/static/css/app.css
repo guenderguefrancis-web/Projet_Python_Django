@@ -23,16 +23,19 @@ a { color: var(--dit-primaire-vif); }
 .entete-actions { margin-left: auto; display: flex; gap: .5rem; align-items: center; }
 
 /* Barre d'onglets du téléphone */
-.onglets { position: fixed; inset: auto 0 0 0; z-index: 30; display: flex; background: var(--surface);
-  border-top: 1px solid var(--bordure); padding: .35rem .25rem calc(.35rem + env(safe-area-inset-bottom)); }
-.onglets a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .1rem;
-  text-decoration: none; color: var(--texte-doux); font-size: .66rem; }
-.onglets a[aria-current] { color: var(--dit-primaire); font-weight: 700; }
+/* Bootstrap fournit la structure (.nav .nav-justified .fixed-bottom .d-lg-none .bg-white .border-top) ;
+   ici seulement l'icône au-dessus du libellé, les couleurs de la charte et la zone sûre des iPhone. */
+.onglets { --bs-nav-link-color: var(--texte-doux); --bs-nav-link-hover-color: var(--dit-primaire);
+  --bs-nav-link-padding-x: .25rem; --bs-nav-link-padding-y: .4rem; --bs-nav-link-font-size: .7rem;
+  flex-wrap: nowrap; z-index: 30; border-color: var(--bordure) !important;
+  padding: .2rem .25rem calc(.2rem + env(safe-area-inset-bottom)); }
+.onglets .nav-link { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .1rem; min-width: 0; min-height: 48px; }
+.onglets .nav-link[aria-current] { color: var(--dit-primaire); font-weight: 700; }
 .avec-onglets { padding-bottom: 4.2rem; }
 @media (min-width: 992px) {
   .menu-haut { display: flex; }
   .entete-actions { margin-left: 0; }
-  .onglets { display: none; }
   .avec-onglets { padding-bottom: 0; }
 }
 
@@ -48,8 +51,8 @@ a { color: var(--dit-primaire-vif); }
 .btn-outline-primary { --bs-btn-color: var(--dit-primaire); --bs-btn-border-color: var(--dit-primaire);
   --bs-btn-hover-bg: var(--dit-primaire); --bs-btn-hover-border-color: var(--dit-primaire);
   --bs-btn-active-bg: var(--dit-primaire); --bs-btn-active-border-color: var(--dit-primaire); }
-.btn-accent { background: var(--dit-accent); border-color: var(--dit-accent); color: var(--dit-primaire); }
-.btn-accent:hover { background: var(--dit-accent); color: var(--dit-primaire); filter: brightness(1.08); }
+.btn-accent { background: var(--dit-accent); border-color: var(--dit-accent); color: #00222b; }  /* contraste 6:1 (WCAG AA) */
+.btn-accent:hover, .btn-accent:focus-visible, .btn-accent:active { background: var(--dit-accent); border-color: var(--dit-accent); color: #00222b; filter: brightness(1.08); }
 .btn-action { padding: .85rem 1.6rem; font-size: 1.08rem; }
 .form-control, .form-select { border-radius: var(--arrondi-petit); border-color: var(--bordure); min-height: 2.85rem; }
 .alert { border-radius: var(--arrondi-petit); }
@@ -139,7 +142,10 @@ a { color: var(--dit-primaire-vif); }
   .table-fiches thead { display: none; }
   .table-fiches tr { display: block; padding: .6rem 0; border-bottom: 1px solid var(--bordure); }
   .table-fiches td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .2rem 0; overflow-wrap: anywhere; }
-  .table-fiches td::before { content: attr(data-titre); color: var(--texte-doux); font-size: .8rem; }
+  .table-fiches td::before { content: attr(data-titre); color: var(--texte-doux); font-size: .8rem; flex-shrink: 0; }
+  /* Cellule d'actions (sans titre) : les boutons passent à la ligne au lieu de dépasser de la fiche */
+  .table-fiches td:not([data-titre]) { flex-wrap: wrap; justify-content: flex-start; gap: .5rem; white-space: normal !important; }
+  .table-fiches td:not([data-titre])::before { content: none; }
 }
 
 /* Pied de page */
@@ -183,6 +189,22 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .elue .score { font-size: clamp(3rem, 12vw, 5rem); font-weight: 700; line-height: 1.1; margin: .5rem 0 0; }
 .elue .avatar { background: var(--dit-primaire-vif); }
 
+
+/* Mobile : onglets */
+@media (max-width: 991.98px) {
+  .avec-onglets { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
+  .barre-vote { bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
+  .banniere { min-height: calc(100vh - 68px - 4.2rem); min-height: calc(100svh - 68px - 4.2rem - env(safe-area-inset-bottom)); }
+  /* Cibles tactiles d'au moins 44 px (boutons, cases, liens isolés) */
+  .btn, .btn-sm { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+  .marque { min-height: 44px; }
+  .form-check { display: flex; align-items: center; gap: .65rem; min-height: 44px; padding-left: 0; }
+  .form-check .form-check-input { float: none; margin: 0; width: 1.5rem; height: 1.5rem; }
+  .lien-tactile { display: inline-flex; align-items: center; min-height: 44px; }
+  .pied a { display: inline-block; padding: .75rem .25rem; }
+  .champ-mdp .btn { min-width: 44px; }
+}
+.champ-mdp .btn { text-transform: none; letter-spacing: 0; }
 
 /* Impression / PDF : seulement le contenu (résultats, listes...) */
 @media print {

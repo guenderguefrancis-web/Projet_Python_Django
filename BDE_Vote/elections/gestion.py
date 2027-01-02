@@ -16,7 +16,7 @@ from comptes.forms import ImportEtudiantsForm
 from comptes.importation import (ALPHABET_MDP, MAX_LIGNES_WEB, ErreurFichier, electeurs_jamais_connectes,
                                  identifiants_base64, importer, lire_fichier, message_colonnes_ignorees,
                                  reinitialiser_mots_de_passe, valider_lignes)
-from comptes.courriels import MAX_COURRIELS_WEB, envoyer_identifiants
+from comptes.courriels import MAX_COURRIELS_WEB, adresse_du_site, envoyer_liens, envoyer_liens_aux_comptes
 from comptes.mixins import RoleRequiredMixin
 from comptes.models import Utilisateur
 from resultats.utils import pourcentage
@@ -138,12 +138,56 @@ class Electeurs(AdminMixin, TemplateView):
 
 
 def envoyer_par_courriel(request, comptes):
-    """Envoie les identifiants par e-mail et retourne un résumé pour l'écran (jamais le mot de passe)."""
+    """Envoie à chaque compte (lignes d'un rapport) son lien de première connexion par e-mail.
+
+    Retourne un résumé pour l'écran. Ni le lien ni le mot de passe ne sont gardés dans le journal.
+    """
     if len(comptes) > MAX_COURRIELS_WEB:
         return {"trop": True, "maximum": MAX_COURRIELS_WEB}
-    envoyes, echecs = envoyer_identifiants(comptes, request.build_absolute_uri(reverse("comptes:connexion")))
+    envoyes, echecs = envoyer_liens_aux_comptes(comptes, adresse_du_site(request))
     noter(request.user, Action.COURRIELS, f"{envoyes} envoyé(s), {len(echecs)} échec(s)")
     return {"envoyes": envoyes, "echecs": echecs}
+
+
+@method_decorator(never_cache, name="dispatch")
+class LienEnvoyer(AdminMixin, View):
+    """(Ré)envoie son lien de première connexion à un électeur, par POST uniquement."""
+
+    def post(self, request, pk):
+        utilisateur = get_object_or_404(Utilisateur.objects.exclude(role=Utilisateur.Role.ADMIN), pk=pk, is_active=True)
+        envoyes, echecs = envoyer_liens([utilisateur], adresse_du_site(request))
+        noter(request.user, Action.COURRIELS, f"lien : {envoyes} envoyé(s), {len(echecs)} échec(s)")
+        if envoyes:
+            messages.success(request, f"Lien envoyé à {utilisateur.nom}.")
+        else:
+            messages.error(request, f"E-mail non envoyé à {utilisateur.matricule} : adresse manquante ou serveur "
+                                    "e-mail injoignable (voir docs/EMAILS.md).")
+        return redirect("gestion:electeurs")
+
+
+@method_decorator(never_cache, name="dispatch")
+class LiensLot(AdminMixin, View):
+    """Envoie son lien à tous les inscrits qui ne se sont jamais connectés."""
+
+    def post(self, request):
+        election = Election.objects.courante()
+        if election is None:
+            messages.error(request, "Aucune élection.")
+            return redirect("gestion:electeurs")
+        concernes = list(electeurs_jamais_connectes(election).filter(is_active=True)[:MAX_COURRIELS_WEB + 1])
+        if not concernes:
+            messages.info(request, "Tous les électeurs inscrits se sont déjà connectés au moins une fois.")
+        elif len(concernes) > MAX_COURRIELS_WEB:
+            messages.error(request, f"Plus de {MAX_COURRIELS_WEB} électeurs concernés : utilisez la commande "
+                                    f"« python manage.py envoyer_liens --election {election.pk} ».")
+        else:
+            envoyes, echecs = envoyer_liens(concernes, adresse_du_site(request))
+            noter(request.user, Action.COURRIELS, f"liens (jamais connectés) : {envoyes} envoyé(s), {len(echecs)} échec(s)")
+            messages.success(request, f"{envoyes} e-mail(s) envoyé(s).")
+            if echecs:
+                messages.error(request, f"{len(echecs)} e-mail(s) non envoyé(s) : {', '.join(echecs)} "
+                                        "(adresse manquante ou serveur e-mail injoignable, voir docs/EMAILS.md).")
+        return redirect("gestion:electeurs")
 
 
 def page_identifiants(request, comptes, titre, courriels=None):
@@ -279,9 +323,12 @@ class CandidatureCreation(AdminMixin, View):
                 InscriptionElectorale.objects.get_or_create(election=self.election, electeur_inscrit=directeur)
         noter(request.user, Action.LISTE_CREEE, f"{liste.nom_liste} (directeur : {directeur.matricule})")
         if mot_de_passe:
+            courriels = (envoyer_par_courriel(request, [{"matricule": directeur.matricule}])
+                         if d["envoyer_courriel"] else None)
             # Affiché une seule fois : seul le mot de passe haché est enregistré
             return render(request, "gestion/compte_cree.html",
-                          {"liste": liste, "directeur": directeur, "mot_de_passe": mot_de_passe})
+                          {"liste": liste, "directeur": directeur, "mot_de_passe": mot_de_passe,
+                           "courriels": courriels})
         messages.success(request, "Liste enregistrée.")
         return redirect("gestion:dossier", pk=liste.pk)
 

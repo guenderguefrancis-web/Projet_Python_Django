@@ -21,6 +21,16 @@
     {% endif %}
   </ul>
 
+  {% if courriels %}
+    {% if courriels.trop %}
+      <p class="errornote">Plus de {{ courriels.maximum }} comptes : les e-mails n'ont pas été envoyés (commande « python manage.py envoyer_liens »).</p>
+    {% else %}
+      <p style="background:#e8f5e9;border:1px solid #9ccc9f;padding:10px;">
+        {{ courriels.envoyes }} e-mail(s) envoyé(s) : chacun contient un lien personnel pour choisir son mot de passe.
+        {% if courriels.echecs %}<strong>Échec pour : {{ courriels.echecs|join:", " }}</strong> (transmettez-leur leur mot de passe provisoire autrement).{% endif %}
+      </p>
+    {% endif %}
+  {% endif %}
   {% if rapport.crees %}
     <p style="background:#fff3cd;border:1px solid #e0c36a;padding:10px;">
       <strong>Conservez ce fichier maintenant.</strong> Les mots de passe provisoires ne seront plus jamais affichés

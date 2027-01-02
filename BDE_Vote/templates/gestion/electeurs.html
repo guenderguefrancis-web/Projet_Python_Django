@@ -19,30 +19,42 @@
     <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="confirmation" value="oui" required>
       <span class="form-check-label">Je confirme : leurs mots de passe actuels ne fonctionneront plus.</span></label>
     <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="envoyer_courriels" value="1">
-      <span class="form-check-label">Les envoyer aussi par e-mail</span></label>
+      <span class="form-check-label">Leur envoyer aussi un lien de première connexion par e-mail</span></label>
     <button class="btn btn-outline-primary btn-sm">Générer de nouveaux mots de passe pour ces électeurs</button>
+  </form>
+  <hr>
+  <form method="post" action="{% url 'gestion:liens_lot' %}" class="d-flex flex-wrap align-items-center gap-3"
+        onsubmit="return confirm('Envoyer un e-mail avec un lien de première connexion à ces {{ jamais_connectes }} électeur(s) ?');">
+    {% csrf_token %}
+    <span class="text-muted small">Ne change aucun mot de passe : chaque électeur reçoit un lien personnel pour choisir le sien.</span>
+    <button class="btn btn-outline-primary btn-sm">Envoyer le lien de première connexion à ces électeurs</button>
   </form>
 </div></div>
 {% endif %}
 <div class="card"><div class="card-body">
-  <table class="table table-fiches">
-    <thead><tr><th>Matricule</th><th>Nom</th><th>Filière</th><th>Connexion</th><th>A voté</th><th></th></tr></thead>
-    <tbody>
-    {% for i in page %}
-      <tr>
-        <td data-titre="Matricule">{{ i.electeur_inscrit.matricule }}</td>
-        <td data-titre="Nom">{{ i.electeur_inscrit.nom }}</td>
-        <td data-titre="Filière">{{ i.electeur_inscrit.get_filiere_display|default:"—" }}</td>
-        <td data-titre="Connexion">{% if i.electeur_inscrit.last_login %}{{ i.electeur_inscrit.last_login|date:"d/m/Y H:i" }}{% else %}<span class="badge bg-warning text-dark">Jamais</span>{% endif %}</td>
-        <td data-titre="A voté">{% if i.indicateur_a_vote %}<span class="badge bg-success">Oui</span>{% else %}<span class="badge bg-secondary">Non</span>{% endif %}</td>
-        <td>{% if i.electeur_inscrit.role != "ADMIN" %}
-          <form method="post" action="{% url 'gestion:mdp_reinitialiser' i.electeur_inscrit.pk %}" onsubmit="return confirm('Générer un nouveau mot de passe pour {{ i.electeur_inscrit.matricule|escapejs }} ? L\'ancien ne fonctionnera plus.');">
-            {% csrf_token %}<button class="btn btn-outline-primary btn-sm">Nouveau mot de passe</button>
-          </form>{% endif %}</td>
-      </tr>
-    {% empty %}<tr><td>Aucun électeur trouvé.</td></tr>{% endfor %}
-    </tbody>
-  </table>
+  <div class="table-responsive">
+    <table class="table table-fiches">
+      <thead><tr><th>Matricule</th><th>Nom</th><th>Filière</th><th>Connexion</th><th>A voté</th><th></th></tr></thead>
+      <tbody>
+      {% for i in page %}
+        <tr>
+          <td data-titre="Matricule">{{ i.electeur_inscrit.matricule }}</td>
+          <td data-titre="Nom">{{ i.electeur_inscrit.nom }}</td>
+          <td data-titre="Filière">{{ i.electeur_inscrit.get_filiere_display|default:"—" }}</td>
+          <td data-titre="Connexion">{% if i.electeur_inscrit.last_login %}{{ i.electeur_inscrit.last_login|date:"d/m/Y H:i" }}{% else %}<span class="badge bg-warning text-dark">Jamais</span>{% endif %}</td>
+          <td data-titre="A voté">{% if i.indicateur_a_vote %}<span class="badge bg-success">Oui</span>{% else %}<span class="badge bg-secondary">Non</span>{% endif %}</td>
+          <td class="text-nowrap">{% if i.electeur_inscrit.role != "ADMIN" %}
+            <form method="post" action="{% url 'gestion:lien_envoyer' i.electeur_inscrit.pk %}" class="d-inline">
+              {% csrf_token %}<button class="btn btn-outline-primary btn-sm"{% if not i.electeur_inscrit.email %} disabled title="Aucune adresse e-mail"{% endif %}>Envoyer le lien</button>
+            </form>
+            <form method="post" action="{% url 'gestion:mdp_reinitialiser' i.electeur_inscrit.pk %}" class="d-inline" onsubmit="return confirm('Générer un nouveau mot de passe pour {{ i.electeur_inscrit.matricule|escapejs }} ? L\'ancien ne fonctionnera plus.');">
+              {% csrf_token %}<button class="btn btn-outline-primary btn-sm">Nouveau mot de passe</button>
+            </form>{% endif %}</td>
+        </tr>
+      {% empty %}<tr><td>Aucun électeur trouvé.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div></div>
 {% if page.paginator.num_pages > 1 %}
   <p class="text-center mt-3">

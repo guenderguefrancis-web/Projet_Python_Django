@@ -1,4 +1,5 @@
 """Tests des règles métier. Lancer : python manage.py test"""
+import re
 from datetime import timedelta
 
 from django.test import TestCase
@@ -56,7 +57,9 @@ class PagesTests(Base):
             for url in urls:
                 reponse = self.client.get(url)
                 self.assertEqual(reponse.status_code, 200, url)
-                self.assertNotContains(reponse, "<script")
+                # aucun script dans la page : seul le fichier static/js/interface.js est chargé (bouton « Afficher »)
+                scripts = re.findall(r"<script[^>]*>", reponse.content.decode())
+                self.assertEqual(scripts, ['<script src="/static/js/interface.js" defer>'], url)
 
     def test_gestion_interdite_aux_autres_roles(self):
         for utilisateur in (self.etudiant, self.directeur):

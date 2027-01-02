@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="etroit">
-  <a class="small" href="{% url 'gestion:electeurs' %}">← Liste électorale</a>
+  <a class="small lien-tactile" href="{% url 'gestion:electeurs' %}">← Liste électorale</a>
   {% if rapport %}
     <div class="alert alert-success">
       {{ rapport.crees|length }} compte(s) créé(s), {{ rapport.deja_existants }} déjà existant(s),
@@ -16,11 +16,11 @@
     {% if rapport.crees %}
 {% if courriels %}
   {% if courriels.trop %}
-    <div class="alert alert-warning">Plus de {{ courriels.maximum }} comptes : les e-mails n'ont pas été envoyés. Utilisez le fichier CSV.</div>
+    <div class="alert alert-warning">Plus de {{ courriels.maximum }} comptes : les e-mails n'ont pas été envoyés. Utilisez « python manage.py envoyer_liens ».</div>
   {% else %}
     <div class="alert {% if courriels.echecs %}alert-warning{% else %}alert-success{% endif %}">
-      {{ courriels.envoyes }} e-mail(s) envoyé(s).
-      {% if courriels.echecs %}Échec pour : {{ courriels.echecs|join:", " }} (transmettez-leur leur mot de passe autrement).{% endif %}
+      {{ courriels.envoyes }} e-mail(s) envoyé(s) : chacun contient un lien personnel pour choisir son mot de passe (jamais le mot de passe provisoire).
+      {% if courriels.echecs %}Échec pour : {{ courriels.echecs|join:", " }} (adresse manquante ou serveur e-mail injoignable : transmettez-leur leur mot de passe provisoire autrement, ou réessayez avec « Envoyer le lien » dans la liste électorale).{% endif %}
     </div>
   {% endif %}
 {% endif %}
@@ -33,14 +33,16 @@
         <button type="button" class="btn btn-outline-primary" onclick="window.print()">Imprimer</button>
       </div>
       <div class="card"><div class="card-body">
-        <table class="table table-fiches">
-          <thead><tr><th>Matricule</th><th>Nom</th><th>Mot de passe provisoire</th></tr></thead>
-          <tbody>
-          {% for c in rapport.crees %}
-            <tr><td data-titre="Matricule">{{ c.matricule }}</td><td data-titre="Nom">{{ c.nom }}</td><td data-titre="Mot de passe"><code class="fs-6">{{ c.mot_de_passe }}</code></td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
+        <div class="table-responsive">
+          <table class="table table-fiches">
+            <thead><tr><th>Matricule</th><th>Nom</th><th>Mot de passe provisoire</th></tr></thead>
+            <tbody>
+            {% for c in rapport.crees %}
+              <tr><td data-titre="Matricule">{{ c.matricule }}</td><td data-titre="Nom">{{ c.nom }}</td><td data-titre="Mot de passe"><code class="fs-6">{{ c.mot_de_passe }}</code></td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div></div>
     {% endif %}
     {% if rapport.deja_existants %}

@@ -23,6 +23,8 @@ export POSTGRES_DB=bdevote POSTGRES_USER=bdevote POSTGRES_PASSWORD=... POSTGRES_
 export DJANGO_EMAIL_HOST=smtp.exemple.sn DJANGO_EMAIL_USER=... DJANGO_EMAIL_PASSWORD=...
 ```
 
+On peut aussi mettre ces variables dans `BDE_Vote/.env` (voir `.env.example` et `docs/EMAILS.md`) ; ce fichier ne doit jamais être publié.
+
 En `DJANGO_DEBUG=0`, le site **refuse de démarrer** avec la clé secrète par défaut ou sans `DJANGO_ALLOWED_HOSTS`.
 
 ## 3. Mise en route
@@ -42,6 +44,7 @@ gunicorn BDE_Vote.wsgi --bind 127.0.0.1:8000 --workers 3
 - **Adresse IP et limite de tentatives** : derrière un proxy, l'application ne voit que l'IP du proxy tant que celui-ci n'est pas bien configuré. Vérifiez que `REMOTE_ADDR` est l'IP du client (sinon tout le monde partage le même compteur de 30 échecs).
 - **Plusieurs processus** : les compteurs de tentatives utilisent le cache local de chaque processus. Avec plusieurs workers, la limite est donc par processus ; pour une limite commune, configurez un cache partagé (Redis ou Memcached) dans `CACHES`.
 - **Fichiers téléversés** (`media/` : logos, programmes PDF) : à servir par le serveur web (nginx : `location /media/`) et à inclure dans les sauvegardes.
+- **Liens e-mail** : `DJANGO_SITE_URL` doit être l'adresse publique en `https://`, sinon les liens envoyés ne s'ouvriront pas sur les téléphones.
 - **HTTPS** obligatoire : les mots de passe transitent par le site.
 - Ne jamais déployer `db.sqlite3` d'un poste de développement : il contient des comptes.
 

@@ -83,3 +83,91 @@ class ImpressionResultatsTest(BaseTest):
             css = f.read()
         self.assertIn("@media print", css)
         self.assertIn(".sans-impression", css)
+
+
+class InterfaceMobileTest(BaseTest):
+    """Barre d'onglets du téléphone : visible aussi avant la connexion, cibles tactiles assez grandes."""
+
+    def test_visiteur_barre_d_onglets_accueil_et_calendrier(self):
+        for nom in ("accueil", "calendrier"):
+            with self.subTest(page=nom):
+                reponse = self.client.get(reverse(nom))
+                self.assertContains(reponse, '<nav class="onglets nav')
+                self.assertContains(reponse, "avec-onglets")
+        self.assertNotContains(self.client.get(reverse("accueil")), reverse("comptes:profil"))
+
+    def test_page_de_connexion_a_aussi_la_barre(self):
+        self.assertContains(self.client.get(reverse("comptes:connexion")), '<nav class="onglets nav')
+
+    def test_connecte_barre_complete_avec_le_compte(self):
+        self.connecter(creer_utilisateur("ETU1"))
+        reponse = self.client.get(reverse("accueil"))
+        self.assertContains(reponse, '<nav class="onglets nav')
+        self.assertContains(reponse, reverse("comptes:profil"))
+
+    def test_barre_du_bas_utilise_les_classes_bootstrap(self):
+        html = self.client.get(reverse("accueil")).content.decode()
+        nav = html[html.index('<nav class="onglets'):]
+        nav = nav[:nav.index(">")]
+        for classe in ("nav", "nav-justified", "fixed-bottom", "d-lg-none", "border-top"):
+            self.assertIn(classe, nav.split('"')[1].split())
+        self.assertIn('class="nav-link"', html)
+
+    def test_visiteur_a_l_onglet_connexion_seulement_dans_la_barre_du_bas(self):
+        html = self.client.get(reverse("accueil")).content.decode()
+        barre = html[html.index('<nav class="onglets'):]
+        haut = html[html.index('<nav class="menu-haut"'):html.index('<nav class="onglets')]
+        self.assertIn(reverse("comptes:connexion"), barre)
+        self.assertIn("Connexion", barre)
+        # en haut (ordinateur) : le bouton « Se connecter » existe déjà, pas de doublon dans le menu
+        menu = haut[:haut.index("</nav>")]
+        self.assertNotIn(reverse("comptes:connexion"), menu)
+
+    def test_connecte_n_a_pas_d_onglet_connexion(self):
+        self.connecter(creer_utilisateur("ETU1"))
+        html = self.client.get(reverse("accueil")).content.decode()
+        barre = html[html.index('<nav class="onglets'):]
+        self.assertNotIn(reverse("comptes:connexion"), barre)
+
+    def test_champ_matricule_sans_majuscule_ni_correction_automatique(self):
+        html = self.client.get(reverse("comptes:connexion")).content.decode()
+        for attribut in ('autocapitalize="off"', 'autocorrect="off"', 'spellcheck="false"',
+                         'autocomplete="username"', 'enterkeyhint="next"',
+                         'autocomplete="current-password"', 'enterkeyhint="go"'):
+            self.assertIn(attribut, html)
+
+    def test_bouton_afficher_le_mot_de_passe_charge_sur_toutes_les_pages(self):
+        reponse = self.client.get(reverse("comptes:connexion"))
+        self.assertContains(reponse, "js/interface.js")
+        with open("static/js/interface.js", encoding="utf-8") as f:
+            script = f.read()
+        self.assertIn('input[type="password"]', script)
+        self.assertIn("champ-mdp", script)
+
+    def test_tableaux_de_gestion_dans_table_responsive(self):
+        self.connecter(creer_admin("ADM"))
+        creer_election()
+        for nom in ("gestion:elections", "gestion:electeurs", "gestion:candidatures", "gestion:journal",
+                    "gestion:importer"):
+            with self.subTest(page=nom):
+                html = self.client.get(reverse(nom)).content.decode()
+                if "<table" in html:
+                    self.assertIn('<div class="table-responsive">', html)
+
+    def test_case_a_cocher_du_formulaire_generique_est_un_libelle_cliquable(self):
+        self.connecter(creer_admin("ADM"))
+        html = self.client.get(reverse("gestion:importer")).content.decode()
+        self.assertIn('<label class="form-check mb-0"><input type="checkbox" name="envoyer_courriels"', html)
+
+    def test_logo_leger(self):
+        import os
+        self.assertLess(os.path.getsize("static/images/branding/logo-dit.png"), 20 * 1024)
+
+    def test_feuille_de_style_mobile(self):
+        with open("static/css/app.css", encoding="utf-8") as f:
+            css = f.read()
+        self.assertIn("safe-area-inset-bottom", css)
+        self.assertIn("min-height: 48px", css)
+        self.assertIn("min-height: 44px", css)
+        # la barre d'onglets ne s'imprime pas
+        self.assertRegex(css, r"@media print[^}]*\.onglets")

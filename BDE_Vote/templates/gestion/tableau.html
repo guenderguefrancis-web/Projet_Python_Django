@@ -15,15 +15,17 @@
   {% if par_filiere %}
   <div class="card mb-3"><div class="card-body">
     <h2 class="h5 mb-3">Participation par filière</h2>
-    <table class="table table-fiches mb-0">
-      <thead><tr><th>Filière</th><th>Inscrits</th><th>Votants</th><th>Participation</th></tr></thead>
-      <tbody>
-      {% for f in par_filiere %}
-        <tr><td data-titre="Filière">{{ f.filiere }}</td><td data-titre="Inscrits">{{ f.inscrits }}</td>
-            <td data-titre="Votants">{{ f.votants }}</td><td data-titre="Participation">{{ f.participation|floatformat:1 }} %</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-fiches mb-0">
+        <thead><tr><th>Filière</th><th>Inscrits</th><th>Votants</th><th>Participation</th></tr></thead>
+        <tbody>
+        {% for f in par_filiere %}
+          <tr><td data-titre="Filière">{{ f.filiere }}</td><td data-titre="Inscrits">{{ f.inscrits }}</td>
+              <td data-titre="Votants">{{ f.votants }}</td><td data-titre="Participation">{{ f.participation|floatformat:1 }} %</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div></div>
   {% endif %}
   <div class="row g-3">
@@ -37,7 +39,7 @@
       <a class="btn btn-outline-primary" href="{% url 'gestion:candidatures' %}">Traiter les candidatures</a>
       <a class="btn btn-outline-primary" href="{% url 'gestion:importer' %}">Importer des étudiants</a>
       <a class="btn btn-outline-primary" href="{% url 'gestion:journal' %}">Journal d'activité</a>
-      {% if user.is_staff %}<a class="small" href="{% url 'admin:index' %}">Administration technique Django</a>{% endif %}
+      {% if user.is_staff %}<a class="small lien-tactile" href="{% url 'admin:index' %}">Administration technique Django</a>{% endif %}
     </div></div></div>
   </div>
 {% else %}

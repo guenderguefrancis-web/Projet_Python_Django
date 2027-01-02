@@ -10,7 +10,7 @@
       <p class="sur-titre">{{ election.get_statut_display }}</p>
       <div class="anneau" style="--p: {{ participation|stringformat:'f' }}"><strong>{{ participation|floatformat:1 }} %</strong></div>
       <p class="mt-2 mb-0">{{ votants }} votant(s) sur {{ inscrits }} inscrit(s)</p>
-      <a class="small" href="{% url 'gestion:scrutin' %}">Actualiser</a>
+      <a class="small lien-tactile" href="{% url 'gestion:scrutin' %}">Actualiser</a>
     </div></div>
     {% if etape == "CLOS" or etape == "RESULTATS" %}
       <a class="btn btn-outline-primary w-100 mb-3" href="{% url 'resultats:depouillement' %}">Consulter le dépouillement</a>

@@ -1,10 +1,10 @@
 from datetime import timedelta
 
-from django.conf import settings
 from django.core.mail import EmailMessage
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
+from comptes.courriels import adresse_du_site
 from elections.journal import Action, noter
 from elections.models import Election, InscriptionElectorale, JournalAction
 
@@ -45,7 +45,7 @@ class Command(BaseCommand):
             message = EmailMessage(
                 subject="BDE-Vote : n'oubliez pas de voter",
                 body=(f"Bonjour {u.nom},\n\nVous n'avez pas encore voté pour « {election.titre} ». "
-                      f"Le vote ferme le {fin}.\n\nConnexion : {settings.SITE_URL}\n\n"
+                      f"Le vote ferme le {fin}.\n\nConnexion : {adresse_du_site()}\n\n"
                       "Ce rappel est envoyé une seule fois."),
                 to=[u.email])
             try:

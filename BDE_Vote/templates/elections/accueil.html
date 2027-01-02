@@ -38,7 +38,7 @@
       <p class="mb-1">Campagne : {{ election.date_campagne|date:"j F Y" }}</p>
       <p class="mb-1">Ouverture du vote : {{ election.debut_vote|date:"j F Y, H\hi" }}</p>
       <p>Fermeture du vote : {{ election.fin_vote|date:"j F Y, H\hi" }}</p>
-      <a href="{% url 'calendrier' %}">Voir le calendrier</a>
+      <a class="lien-tactile" href="{% url 'calendrier' %}">Voir le calendrier</a>
     </div></div>
   </div>
   {% endif %}

@@ -1,9 +1,10 @@
 {% autoescape off %}Bonjour {{ user.nom }},
 
-Vous avez demandé à choisir un nouveau mot de passe pour BDE-Vote (matricule : {{ user.matricule }}).
-Ouvrez ce lien dans les 3 heures :
+Vous avez demandé un lien pour choisir votre mot de passe BDE-Vote (matricule : {{ user.matricule }}).
+Ouvrez ce lien :
 
-{{ protocol }}://{{ domain }}{% url 'comptes:mot_de_passe_nouveau' uidb64=uid token=token %}
+{{ lien_base }}{% url 'comptes:mot_de_passe_nouveau' uidb64=uid token=token %}
 
+Le lien ne fonctionne qu'une seule fois et expire après {{ jours }} jour{{ jours|pluralize }}.
 Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé.
 {% endautoescape %}

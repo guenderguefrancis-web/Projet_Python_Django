@@ -9,7 +9,10 @@
 - [ ] Importer un fichier avec une colonne en trop : l'import est bloqué et la colonne est nommée.
 - [ ] Les mots de passe s'affichent ; télécharger le CSV ; imprimer la page.
 - [ ] Un étudiant se connecte : le site lui impose de changer son mot de passe.
-- [ ] « Mot de passe oublié » : l'e-mail arrive, le lien fonctionne (si le SMTP est configuré).
+- [ ] Import avec la case « lien de première connexion » : l'e-mail arrive (ou s'affiche dans le terminal), sans mot de passe ; le lien choisit le mot de passe, connecte, et mène au bulletin si le vote est ouvert.
+- [ ] Le lien ne marche qu'une fois ; « Envoyer le lien » dans la liste électorale en renvoie un.
+- [ ] « Première connexion ou mot de passe oublié » : l'e-mail arrive, même réponse pour une adresse inconnue.
+- [ ] 6 mauvais mots de passe sur `/admin/` : bloqué 15 minutes aussi.
 - [ ] 6 mauvais mots de passe de suite : le compte est bloqué 15 minutes.
 
 ## Campagne

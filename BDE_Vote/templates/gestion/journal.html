@@ -12,19 +12,21 @@
   <button class="btn btn-outline-primary">Filtrer</button>
 </form>
 <div class="card"><div class="card-body">
-  <table class="table table-fiches">
-    <thead><tr><th>Date</th><th>Par</th><th>Action</th><th>Détail</th></tr></thead>
-    <tbody>
-    {% for e in page %}
-      <tr>
-        <td data-titre="Date">{{ e.date|date:"d/m/Y H:i" }}</td>
-        <td data-titre="Par">{% if e.auteur %}{{ e.auteur.nom }}{% else %}<span class="text-muted">Automatique</span>{% endif %}</td>
-        <td data-titre="Action">{{ e.get_action_display }}</td>
-        <td data-titre="Détail">{{ e.detail|default:"—" }}</td>
-      </tr>
-    {% empty %}<tr><td>Aucune action enregistrée.</td></tr>{% endfor %}
-    </tbody>
-  </table>
+  <div class="table-responsive">
+    <table class="table table-fiches">
+      <thead><tr><th>Date</th><th>Par</th><th>Action</th><th>Détail</th></tr></thead>
+      <tbody>
+      {% for e in page %}
+        <tr>
+          <td data-titre="Date">{{ e.date|date:"d/m/Y H:i" }}</td>
+          <td data-titre="Par">{% if e.auteur %}{{ e.auteur.nom }}{% else %}<span class="text-muted">Automatique</span>{% endif %}</td>
+          <td data-titre="Action">{{ e.get_action_display }}</td>
+          <td data-titre="Détail">{{ e.detail|default:"—" }}</td>
+        </tr>
+      {% empty %}<tr><td>Aucune action enregistrée.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div></div>
 {% if page.paginator.num_pages > 1 %}
   <p class="text-center mt-3">

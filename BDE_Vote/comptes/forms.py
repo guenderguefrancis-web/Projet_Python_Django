@@ -24,22 +24,21 @@ class ConnexionForm(BootstrapFormMixin, AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].label = "Matricule"
-        self.fields["username"].widget.attrs.update({"autofocus": True, "autocomplete": "username"})
+        # Clavier de téléphone : pas de majuscule automatique ni de correction sur le matricule
+        self.fields["username"].widget.attrs.update({
+            "autofocus": True, "autocomplete": "username", "autocapitalize": "off",
+            "autocorrect": "off", "spellcheck": "false", "enterkeyhint": "next",
+        })
         self.fields["password"].label = "Mot de passe"
+        self.fields["password"].widget.attrs.update({"enterkeyhint": "go"})
 
     def clean(self):
         matricule = self.cleaned_data.get("username") or ""
         ip = limitation.adresse_ip(self.request)
         if matricule and limitation.est_bloque(matricule, ip):
             raise forms.ValidationError(limitation.MESSAGE_BLOCAGE, code="bloque")
-        try:
-            donnees = super().clean()
-        except forms.ValidationError:
-            if matricule:
-                limitation.enregistrer_echec(matricule, ip)
-            raise
-        limitation.effacer_echecs(matricule, ip)
-        return donnees
+        # Les échecs et les réussites sont comptés par comptes/backends.py (aussi valable pour /admin/)
+        return super().clean()
 
 
 class ChangementMotDePasseForm(BootstrapFormMixin, PasswordChangeForm):
@@ -78,8 +77,10 @@ class ImportEtudiantsForm(forms.Form):
         empty_label="Ne pas inscrire (créer seulement les comptes)",
     )
     envoyer_courriels = forms.BooleanField(
-        label="Envoyer aussi les identifiants par e-mail aux comptes créés", required=False,
-        help_text="50 comptes créés au maximum par envoi ; au-delà, utilisez le fichier CSV.",
+        label="Envoyer à chaque compte créé un e-mail avec un lien personnel de première connexion",
+        required=False,
+        help_text="Le mot de passe provisoire n'est jamais envoyé par e-mail. 300 comptes au maximum par envoi ; "
+                  "au-delà, utilisez « python manage.py envoyer_liens ».",
     )
     ignorer_colonnes = forms.BooleanField(
         label="Ignorer les colonnes non reconnues", required=False,
