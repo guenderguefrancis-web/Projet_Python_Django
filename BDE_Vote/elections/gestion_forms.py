@@ -33,6 +33,17 @@ class ElectionForm(StyleMixin, forms.ModelForm):
             "fin_vote": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
         }
 
+    def clean(self):
+        donnees = super().clean()
+        # La plus récente des élections devient « courante » pour tout le monde : en créer une
+        # pendant qu'une autre est en cours rendrait l'élection en cours inaccessible.
+        if self.instance.pk is None:
+            en_cours = Election.objects.exclude(statut=Election.Statut.RESULTATS).first()
+            if en_cours is not None:
+                raise forms.ValidationError(
+                    f"« {en_cours.titre} » n'est pas terminée : publiez ses résultats avant d'en créer une autre.")
+        return donnees
+
 
 class CandidatureCreationForm(StyleMixin, forms.Form):
     """Crée une liste, avec un directeur existant ou un nouveau compte."""
@@ -48,6 +59,10 @@ class CandidatureCreationForm(StyleMixin, forms.Form):
     nom = forms.CharField(label="Nom complet", max_length=100, required=False)
     email = forms.EmailField(label="E-mail", required=False)
     inscrire = forms.BooleanField(label="Inscrire ce directeur sur la liste électorale", required=False, initial=True)
+    envoyer_courriel = forms.BooleanField(
+        label="Envoyer au nouveau directeur un e-mail avec son lien de première connexion",
+        required=False, initial=True,
+        help_text="Seulement si un nouveau compte est créé. Le mot de passe provisoire n'est jamais envoyé par e-mail.")
 
     def __init__(self, election, *args, **kwargs):
         super().__init__(*args, **kwargs)

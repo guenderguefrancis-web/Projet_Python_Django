@@ -24,10 +24,15 @@ ALPHABET_MDP = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # san
 # Noms de colonnes acceptés (comparés sans accents, sans espaces, en minuscules)
 COLONNES = {
     "matricule": {"matricule", "mat", "numeroetudiant"},
+    "prenom": {"prenom", "prenoms"},
     "nom": {"nom", "nomprenom", "nomcomplet", "etudiant", "nometprenom"},
     "email": {"email", "mail", "courriel", "adresseemail", "adressemail"},
     "filiere": {"filiere", "classe", "niveau"},
 }
+
+
+# Titres de colonnes qui ressemblent à un mot de passe (jamais utilisés : voir message_colonnes_ignorees)
+ALIAS_MOT_DE_PASSE = {"motdepasse", "motsdepasse", "mdp", "password", "passwd", "pwd", "motdepasseprovisoire"}
 
 
 class ErreurFichier(Exception):
@@ -78,6 +83,15 @@ def _lire_xlsx(fichier):
 
 def lire_lignes(fichier, limite=MAX_LIGNES_WEB):
     """Retourne une liste de (numéro de ligne, {matricule, nom, email, filiere})."""
+    return lire_fichier(fichier, limite)[0]
+
+
+def lire_fichier(fichier, limite=MAX_LIGNES_WEB):
+    """Comme lire_lignes, mais retourne aussi les titres de colonnes NON reconnus (donc non importés).
+
+    Retourne (lignes, colonnes_ignorees). Si le fichier a une colonne « prénom » en plus de « nom »,
+    le nom enregistré est « prénom nom ».
+    """
     nom = fichier.name.lower()
     if nom.endswith(".xlsx"):
         brutes = _lire_xlsx(fichier)
@@ -96,16 +110,21 @@ def lire_lignes(fichier, limite=MAX_LIGNES_WEB):
         for champ, alias in COLONNES.items():
             if normaliser(texte_cellule(titre)) in alias and champ not in colonne:
                 colonne[champ] = position
+    ignorees = [texte_cellule(t) for position, t in enumerate(entete)
+                if texte_cellule(t) and position not in colonne.values()]
     manquantes = [c for c in ("matricule", "nom", "email") if c not in colonne]
     if manquantes:
         raise ErreurFichier("Colonne(s) manquante(s) : " + ", ".join(manquantes)
-                            + ". En-têtes attendus : matricule, nom, email (et filiere, facultatif).")
+                            + ". En-têtes attendus : matricule, nom, email (et prenom, filiere, facultatifs).")
 
     lignes = []
     for i in indices[1:]:
         cellules = brutes[i]
         ligne = {champ: texte_cellule(cellules[pos]) if pos < len(cellules) else ""
                  for champ, pos in colonne.items()}
+        prenom = ligne.pop("prenom", "")
+        if prenom and ligne["nom"]:
+            ligne["nom"] = f"{prenom} {ligne['nom']}"
         lignes.append((i + 1, ligne))       # i + 1 = numéro de ligne dans le tableur
     if not lignes:
         raise ErreurFichier("Le fichier ne contient aucun étudiant.")
@@ -114,7 +133,22 @@ def lire_lignes(fichier, limite=MAX_LIGNES_WEB):
             f"{len(lignes)} lignes : l'import web est limité à {limite}. "
             "Découpez le fichier ou utilisez la commande « python manage.py importer_etudiants »."
         )
-    return lignes
+    return lignes, ignorees
+
+
+def est_colonne_mot_de_passe(titre):
+    return normaliser(titre) in ALIAS_MOT_DE_PASSE
+
+
+def message_colonnes_ignorees(ignorees):
+    """Explique ce qui ne serait pas importé (texte affiché à l'administrateur)."""
+    liste = ", ".join(f"« {t} »" for t in ignorees)
+    message = f"Colonne(s) non reconnue(s), qui ne seraient PAS importées : {liste}. "
+    if any(est_colonne_mot_de_passe(t) for t in ignorees):
+        message += ("Les mots de passe ne sont jamais lus dans un fichier : le site en génère un par étudiant, "
+                    "à télécharger après l'import. ")
+    return message + ("Renommez la colonne (reconnues : matricule, prénom, nom, email, filière) "
+                      "ou cochez « Ignorer les colonnes non reconnues » pour continuer.")
 
 
 # ---------- 2. Validation (aucune écriture) ----------
@@ -202,6 +236,7 @@ def importer(valides, election=None):
                     utilisateur = Utilisateur.objects.create_user(
                         v["matricule"], v["email"], v["nom"], password=mot_de_passe,
                         filiere=v["filiere"], role=Utilisateur.Role.ETUDIANT,
+                        doit_changer_mot_de_passe=True,
                     )
                     rapport["crees"].append(
                         {"matricule": v["matricule"], "nom": v["nom"], "email": v["email"],
@@ -214,6 +249,33 @@ def importer(valides, election=None):
                     rapport["nouvelles_inscriptions" if cree else "deja_inscrits"] += 1
     except IntegrityError:
         raise ErreurFichier("Conflit avec des comptes existants (matricule ou e-mail déjà utilisé). Aucun compte créé.")
+    return rapport
+
+
+# ---------- 3 bis. Nouveaux mots de passe ----------
+
+def electeurs_jamais_connectes(election):
+    """Comptes inscrits à l'élection qui ne se sont jamais connectés (administrateurs exclus)."""
+    return (Utilisateur.objects
+            .filter(inscriptions__election=election, last_login__isnull=True)
+            .exclude(role=Utilisateur.Role.ADMIN)
+            .distinct().order_by("nom", "pk"))
+
+
+def reinitialiser_mots_de_passe(utilisateurs):
+    """Donne un nouveau mot de passe provisoire aléatoire à chaque compte (l'ancien cesse de marcher).
+
+    Retourne la liste à remettre aux étudiants. Tout ou rien (une seule transaction).
+    """
+    rapport = []
+    with transaction.atomic():
+        for utilisateur in utilisateurs:
+            mot_de_passe = get_random_string(10, ALPHABET_MDP)
+            utilisateur.set_password(mot_de_passe)
+            utilisateur.doit_changer_mot_de_passe = True
+            utilisateur.save(update_fields=["password", "doit_changer_mot_de_passe"])
+            rapport.append({"matricule": utilisateur.matricule, "nom": utilisateur.nom,
+                            "email": utilisateur.email, "mot_de_passe": mot_de_passe})
     return rapport
 
 

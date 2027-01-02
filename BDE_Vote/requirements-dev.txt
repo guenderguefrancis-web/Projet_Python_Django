@@ -1,0 +1,3 @@
+# Outils de développement (facultatifs) : test de l'interface sur téléphone simulé
+-r requirements.txt
+playwright>=1.49

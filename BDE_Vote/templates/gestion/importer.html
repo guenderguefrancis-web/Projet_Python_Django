@@ -4,15 +4,53 @@
 
 {% block content %}
 <div class="etroit">
-  <a class="small" href="{% url 'gestion:electeurs' %}">← Liste électorale</a>
+  <a class="small lien-tactile" href="{% url 'gestion:electeurs' %}">← Liste électorale</a>
   {% if rapport %}
     <div class="alert alert-success">
       {{ rapport.crees|length }} compte(s) créé(s), {{ rapport.deja_existants }} déjà existant(s),
       {{ rapport.nouvelles_inscriptions }} inscription(s) ajoutée(s).
     </div>
+    {% if colonnes_ignorees %}
+      <div class="alert alert-info">Colonnes non importées : {% for c in colonnes_ignorees %}« {{ c }} »{% if not forloop.last %}, {% endif %}{% endfor %}.</div>
+    {% endif %}
     {% if rapport.crees %}
-      <div class="alert alert-warning">Téléchargez les identifiants maintenant : les mots de passe ne seront plus affichés.</div>
-      <a class="btn btn-primary" download="identifiants_etudiants.csv" href="data:text/csv;charset=utf-8;base64,{{ csv_base64 }}">Télécharger les identifiants</a>
+{% if courriels %}
+  {% if courriels.trop %}
+    <div class="alert alert-warning">Plus de {{ courriels.maximum }} comptes : les e-mails n'ont pas été envoyés. Utilisez « python manage.py envoyer_liens ».</div>
+  {% else %}
+    <div class="alert {% if courriels.echecs %}alert-warning{% else %}alert-success{% endif %}">
+      {{ courriels.envoyes }} e-mail(s) envoyé(s) : chacun contient un lien personnel pour choisir son mot de passe (jamais le mot de passe provisoire).
+      {% if courriels.echecs %}Échec pour : {{ courriels.echecs|join:", " }} (adresse manquante ou serveur e-mail injoignable : transmettez-leur leur mot de passe provisoire autrement, ou réessayez avec « Envoyer le lien » dans la liste électorale).{% endif %}
+    </div>
+  {% endif %}
+{% endif %}
+      <div class="alert alert-warning">
+        <strong>Notez ou téléchargez ces mots de passe maintenant :</strong> ils ne seront plus affichés.
+        Ils ne sont enregistrés nulle part en clair.
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-primary" download="identifiants_etudiants.csv" href="data:text/csv;charset=utf-8;base64,{{ csv_base64 }}">Télécharger les identifiants (CSV)</a>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()">Imprimer</button>
+      </div>
+      <div class="card"><div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-fiches">
+            <thead><tr><th>Matricule</th><th>Nom</th><th>Mot de passe provisoire</th></tr></thead>
+            <tbody>
+            {% for c in rapport.crees %}
+              <tr><td data-titre="Matricule">{{ c.matricule }}</td><td data-titre="Nom">{{ c.nom }}</td><td data-titre="Mot de passe"><code class="fs-6">{{ c.mot_de_passe }}</code></td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div></div>
+    {% endif %}
+    {% if rapport.deja_existants %}
+      <div class="alert alert-secondary mt-3">
+        {{ rapport.deja_existants }} compte(s) existaient déjà : leur mot de passe n'a pas été modifié.
+        Pour un étudiant qui n'arrive pas à se connecter, utilisez « Nouveau mot de passe » dans la
+        <a href="{% url 'gestion:electeurs' %}">liste électorale</a>.
+      </div>
     {% endif %}
   {% else %}
     {% if erreurs %}
@@ -22,7 +60,8 @@
       </div>
     {% endif %}
     <div class="card"><div class="card-body">
-      <p class="text-muted">Colonnes : matricule, nom, email, et filiere (facultative). 300 lignes au maximum.</p>
+      <p class="text-muted">Colonnes : matricule, nom, email, et prenom, filiere (facultatives). 300 lignes au maximum.
+      Les mots de passe ne se mettent pas dans le fichier : le site les génère.</p>
       <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         {% include "partials/_formulaire.html" %}

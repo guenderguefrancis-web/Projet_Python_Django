@@ -13,15 +13,37 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+import django
+
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Réglages privés lus dans BDE_Vote/.env (jamais envoyé sur GitHub : voir .env.example et docs/EMAILS.md).
+# Une variable déjà définie dans le terminal garde la priorité. DJANGO_SANS_ENV=1 ignore ce fichier.
+FICHIER_ENV = BASE_DIR / '.env'
+if FICHIER_ENV.exists() and os.environ.get('DJANGO_SANS_ENV') != '1':
+    for _ligne in FICHIER_ENV.read_text(encoding='utf-8-sig').splitlines():
+        if '=' in _ligne and not _ligne.lstrip().startswith('#'):
+            _nom, _valeur = _ligne.split('=', 1)
+            os.environ.setdefault(_nom.strip(), _valeur.strip().strip('"').strip("'"))
+
+
+def _lire(*noms, defaut=''):
+    """Première variable d'environnement définie parmi `noms` (ex. DJANGO_EMAIL_HOST puis EMAIL_HOST)."""
+    for nom in noms:
+        if os.environ.get(nom):
+            return os.environ[nom]
+    return defaut
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-(tjad$*tynzc8+yep!-qw_u#85ip*to+-3!e3a+g7=r1_hv1*d')
+CLE_PAR_DEFAUT = 'django-insecure-(tjad$*tynzc8+yep!-qw_u#85ip*to+-3!e3a+g7=r1_hv1*d'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', CLE_PAR_DEFAUT)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
@@ -52,8 +74,16 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'comptes.middleware.ChangementMotDePasseObligatoire',     # mot de passe provisoire à remplacer
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# Fichiers statiques servis par WhiteNoise en production, s'il est installé (pip install whitenoise)
+try:
+    import whitenoise  # noqa: F401
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+except ImportError:
+    pass
 
 ROOT_URLCONF = 'BDE_Vote.urls'
 
@@ -79,7 +109,7 @@ WSGI_APPLICATION = 'BDE_Vote.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-# PostgreSQL si POSTGRES_DB est définie, sinon SQLite (voir POSTGRESQL.md)
+# PostgreSQL si POSTGRES_DB est définie, sinon SQLite (voir docs/DEPLOIEMENT.md)
 if os.environ.get('POSTGRES_DB'):
     DATABASES = {'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -90,7 +120,8 @@ if os.environ.get('POSTGRES_DB'):
         'PORT': os.environ.get('POSTGRES_PORT', '5432'),
     }}
 else:
-    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}}
+    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3',
+                             'NAME': os.environ.get('DJANGO_DB_PATH') or BASE_DIR / 'db.sqlite3'}}
 
 
 # Password validation
@@ -129,16 +160,51 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"      # rempli par « manage.py collectstatic » (déploiement)
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# En développement, les e-mails s'affichent dans le terminal. Pour de vrais envois, définissez
+# DJANGO_EMAIL_HOST (et DJANGO_EMAIL_PORT, DJANGO_EMAIL_USER, DJANGO_EMAIL_PASSWORD, DJANGO_EMAIL_TLS).
+# Django 6.1 utilise MAILERS et refuse les anciens réglages EMAIL_* en même temps : on en choisit un seul.
+_HOTE = _lire('DJANGO_EMAIL_HOST', 'EMAIL_HOST')
+_PORT = int(_lire('DJANGO_EMAIL_PORT', 'EMAIL_PORT', defaut='587'))
+_UTILISATEUR = _lire('DJANGO_EMAIL_USER', 'EMAIL_HOST_USER')
+_MOT_DE_PASSE = _lire('DJANGO_EMAIL_PASSWORD', 'EMAIL_HOST_PASSWORD')
+_TLS = _lire('DJANGO_EMAIL_TLS', defaut='1') == '1'
+# Sans serveur : l'e-mail s'affiche en clair dans le terminal (le backend « console » de Django coupe les liens)
+_MOTEUR = ('django.core.mail.backends.smtp.EmailBackend' if _HOTE
+           else 'comptes.email_console.Backend')
+if django.VERSION >= (6, 1):
+    MAILERS = {'default': {'BACKEND': _MOTEUR, 'OPTIONS': (
+        {'host': _HOTE, 'port': _PORT, 'username': _UTILISATEUR, 'password': _MOT_DE_PASSE, 'use_tls': _TLS}
+        if _HOTE else {})}}
+else:
+    EMAIL_BACKEND = _MOTEUR
+    EMAIL_HOST, EMAIL_PORT = _HOTE, _PORT
+    EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_USE_TLS = _UTILISATEUR, _MOT_DE_PASSE, _TLS
+# Adresse publique du site, utilisée dans les liens des e-mails. Vide : l'adresse de la page ouverte
+# par l'administrateur est utilisée (les commandes, elles, exigent qu'elle soit définie).
+SITE_URL = _lire('DJANGO_SITE_URL', 'SITE_URL')
+DEFAULT_FROM_EMAIL = _lire('DJANGO_FROM_EMAIL', 'DEFAULT_FROM_EMAIL', defaut=_UTILISATEUR or 'BDE-Vote DIT <no-reply@dit.sn>')
+
+# Compteurs de tentatives de connexion (voir comptes/limitation.py). Ce cache est propre à chaque
+# processus : avec plusieurs processus en production, utilisez un cache partagé (base de données ou Redis).
+CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
+
+# Sessions : déconnexion après 30 minutes sans activité (DJANGO_SESSION_MINUTES pour changer),
+# et fermées avec le navigateur (ordinateurs partagés de la salle informatique)
+SESSION_COOKIE_AGE = int(_lire('DJANGO_SESSION_MINUTES', defaut='30')) * 60
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+# Durée de vie des liens reçus par e-mail (première connexion, mot de passe oublié) : 3 jours
+PASSWORD_RESET_TIMEOUT = int(_lire('DJANGO_LIEN_JOURS', defaut='3')) * 24 * 3600
+X_FRAME_OPTIONS = 'DENY'
+
+# Bloque les tentatives répétées sur le site ET sur /admin/ (voir comptes/backends.py)
+AUTHENTICATION_BACKENDS = ['comptes.backends.BackendLimite']
 
 # Fichiers téléversés (logos des listes, programmes PDF)
 MEDIA_URL = '/media/'
@@ -152,3 +218,19 @@ LOGOUT_REDIRECT_URL = 'accueil'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'comptes.Utilisateur'
+
+
+# ---------- Production (DJANGO_DEBUG=0) ----------
+if not DEBUG:
+    if SECRET_KEY == CLE_PAR_DEFAUT:
+        raise ImproperlyConfigured("Définissez la variable d'environnement DJANGO_SECRET_KEY en production.")
+    if not ALLOWED_HOSTS:
+        raise ImproperlyConfigured("Définissez DJANGO_ALLOWED_HOSTS (noms de domaine séparés par des virgules).")
+    CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('DJANGO_CSRF_ORIGINS', '').split(',') if o]
+    if os.environ.get('DJANGO_PROXY_SSL', '0') == '1':      # derrière un proxy qui gère le HTTPS
+        SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    if os.environ.get('DJANGO_HTTPS', '1') == '1':          # DJANGO_HTTPS=0 : test en local sans HTTPS
+        SECURE_SSL_REDIRECT = True
+        SESSION_COOKIE_SECURE = True
+        CSRF_COOKIE_SECURE = True
+        SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '3600'))

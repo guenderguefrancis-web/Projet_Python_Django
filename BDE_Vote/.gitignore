@@ -21,3 +21,6 @@ identifiants*.xlsx
 .idea/
 *.log
 staticfiles/
+
+# Sauvegardes de la base (comptes)
+sauvegardes/

@@ -20,4 +20,7 @@
 {% endif %}
 {% if user.is_authenticated %}
   {% url 'comptes:profil' as u %}{% include "partials/_lien.html" with url=u texte="Compte" nom="compte" %}
+{% elif onglets %}
+  {# Onglet réservé à la barre du téléphone : en haut, le bouton « Se connecter » existe déjà #}
+  {% url 'comptes:connexion' as u %}{% include "partials/_lien.html" with url=u texte="Connexion" nom="connexion" %}
 {% endif %}

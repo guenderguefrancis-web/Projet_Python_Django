@@ -48,6 +48,9 @@ class Utilisateur(AbstractBaseUser, PermissionsMixin):
     filiere = models.CharField(max_length=10, choices=Filiere.choices, null=True, blank=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.ETUDIANT)
 
+    # Vrai tant que l'étudiant utilise le mot de passe provisoire fourni par l'administration
+    doit_changer_mot_de_passe = models.BooleanField(default=False)
+
     is_active = models.BooleanField(default=True)   # compte actif
     is_staff = models.BooleanField(default=False)   # accès au site /admin/
 

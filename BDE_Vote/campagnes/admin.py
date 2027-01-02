@@ -1,5 +1,6 @@
 from django.contrib import admin, messages
 
+from elections.journal import Action, noter
 from elections.models import Election
 
 from .models import Candidature, Programme
@@ -65,6 +66,7 @@ class CandidatureAdmin(VerrouVoteMixin, admin.ModelAdmin):
             if not _vote_deja_ouvert(self, request, candidature.election):
                 candidature.statut = Candidature.Statut.VALIDEE
                 candidature.save(update_fields=["statut"])
+                noter(request.user, Action.LISTE_DECISION, f"{candidature.nom_liste} : Validée (via /admin/)")
                 compteur += 1
         if compteur:
             self.message_user(request, f"{compteur} candidature(s) validée(s).", level=messages.SUCCESS)
@@ -76,6 +78,7 @@ class CandidatureAdmin(VerrouVoteMixin, admin.ModelAdmin):
             if not _vote_deja_ouvert(self, request, candidature.election):
                 candidature.statut = Candidature.Statut.REJETEE
                 candidature.save(update_fields=["statut"])
+                noter(request.user, Action.LISTE_DECISION, f"{candidature.nom_liste} : Rejetée (via /admin/)")
                 compteur += 1
         if compteur:
             self.message_user(request, f"{compteur} candidature(s) rejetée(s).", level=messages.SUCCESS)
@@ -102,6 +105,8 @@ class ProgrammeAdmin(VerrouVoteMixin, admin.ModelAdmin):
                 continue
             programme.statut = nouveau_statut
             programme.save(update_fields=["statut"])
+            noter(request.user, Action.PROGRAMME_DECISION,
+                  f"{programme.candidature.nom_liste} : {programme.get_statut_display()} (via /admin/)")
             compteur += 1
         if compteur:
             self.message_user(request, f"{compteur} programme(s) {libelle}.", level=messages.SUCCESS)

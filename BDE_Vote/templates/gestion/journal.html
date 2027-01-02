@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Journal d'activité{% endblock %}
+{% block banniere %}{% include "partials/_bandeau.html" with titre="Journal d'activité" surtitre="Administration" %}{% endblock %}
+
+{% block content %}
+<p class="text-muted">Qui a fait quoi, et quand. Ce journal ne contient ni mot de passe, ni choix de vote, ni heure de vote.</p>
+<form method="get" class="d-flex gap-2 mb-3">
+  <select name="action" class="form-select" aria-label="Filtrer par action">
+    <option value="">Toutes les actions</option>
+    {% for valeur, libelle in actions %}<option value="{{ valeur }}"{% if valeur == action %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-outline-primary">Filtrer</button>
+</form>
+<div class="card"><div class="card-body">
+  <div class="table-responsive">
+    <table class="table table-fiches">
+      <thead><tr><th>Date</th><th>Par</th><th>Action</th><th>Détail</th></tr></thead>
+      <tbody>
+      {% for e in page %}
+        <tr>
+          <td data-titre="Date">{{ e.date|date:"d/m/Y H:i" }}</td>
+          <td data-titre="Par">{% if e.auteur %}{{ e.auteur.nom }}{% else %}<span class="text-muted">Automatique</span>{% endif %}</td>
+          <td data-titre="Action">{{ e.get_action_display }}</td>
+          <td data-titre="Détail">{{ e.detail|default:"—" }}</td>
+        </tr>
+      {% empty %}<tr><td>Aucune action enregistrée.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% if page.paginator.num_pages > 1 %}
+  <p class="text-center mt-3">
+    {% if page.has_previous %}<a href="?action={{ action|urlencode }}&page={{ page.previous_page_number }}">← Précédent</a>{% endif %}
+    Page {{ page.number }} / {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?action={{ action|urlencode }}&page={{ page.next_page_number }}">Suivant →</a>{% endif %}
+  </p>
+{% endif %}
+{% endblock %}

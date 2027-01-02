@@ -2,7 +2,9 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.shortcuts import redirect, render
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 
 from campagnes.models import Candidature
@@ -19,6 +21,7 @@ def candidatures_votables(election):
     ).order_by("nom_liste")
 
 
+@method_decorator(never_cache, name="dispatch")
 class BulletinView(ElecteurBase, TemplateView):
     """Écran 1 : choisir une liste (ou le vote blanc)."""
 
@@ -30,6 +33,7 @@ class BulletinView(ElecteurBase, TemplateView):
         return contexte
 
 
+@method_decorator(never_cache, name="dispatch")
 class ConfirmationView(ElecteurBase, View):
     """Écran 2 : vérifier son choix, puis le confirmer (enregistrement définitif).
 
@@ -79,6 +83,7 @@ class ConfirmationView(ElecteurBase, View):
         return redirect("vote:recu")
 
 
+@method_decorator(never_cache, name="dispatch")
 class RecuView(LoginRequiredMixin, TemplateView):
     """Écran 3 : confirmation. Elle n'affiche jamais le choix fait."""
 

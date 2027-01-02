@@ -4,7 +4,9 @@
 
 {% block content %}
 <div class="etroit">
-
+  <div class="d-flex justify-content-end mb-2 sans-impression">
+    <button type="button" class="btn btn-sm btn-outline-primary" onclick="window.print()">Imprimer / enregistrer en PDF</button>
+  </div>
 
   {% if apercu %}
     <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -12,7 +14,7 @@
         {% if etape == "CLOS" %}Aperçu réservé à l'administrateur : les résultats ne sont <strong>pas encore publiés</strong>.
         {% else %}Les résultats sont publiés.{% endif %}
       </span>
-      <a class="btn btn-sm btn-outline-dark" href="{% url 'resultats:export' %}">Exporter en CSV</a>
+      <a class="btn btn-sm btn-outline-dark sans-impression" href="{% url 'resultats:export' %}">Exporter en CSV</a>
     </div>
     {% if not res.coherent %}
       <div class="alert alert-danger">

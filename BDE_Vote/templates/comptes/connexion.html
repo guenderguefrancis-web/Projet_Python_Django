@@ -17,7 +17,8 @@
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit" class="btn btn-primary btn-action w-100">Se connecter</button>
       </form>
-      <p class="text-muted small mt-3 mb-0">Votre matricule et votre mot de passe vous ont été fournis par l'administration.</p>
+      <p class="small mt-3 mb-2"><a href="{% url 'comptes:mot_de_passe_oublie' %}">Première connexion ou mot de passe oublié ?</a></p>
+      <p class="text-muted small mb-0">Votre matricule et votre mot de passe vous ont été fournis par l'administration.</p>
     </div>
   </div>
 </div>

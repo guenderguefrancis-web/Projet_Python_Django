@@ -1,1 +1,1 @@
-<a href="{{ url }}" {% if request.path == url %}aria-current="page"{% endif %}>{% include "partials/_icone.html" %}<span>{{ texte }}</span></a>
+<a{% if classe %} class="{{ classe }}"{% endif %} href="{{ url }}" {% if request.path == url %}aria-current="page"{% endif %}>{% include "partials/_icone.html" %}<span>{{ texte }}</span></a>

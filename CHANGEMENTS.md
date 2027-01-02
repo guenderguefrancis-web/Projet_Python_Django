@@ -45,7 +45,7 @@ Couleurs relevées sur une capture d'écran de dit.sn (valeurs approchées). Pol
 
 - Photos de campus et d'événements, et fichier officiel du logo à fournir ; accord de réutilisation à demander (voir `BDE_Vote/static/images/LISEZ-MOI.md`).
 - PostgreSQL s'active par variables d'environnement (voir `POSTGRESQL.md`) ; SQLite sinon.
-- Pas de limite sur les tentatives de connexion.
+- Les compteurs de blocage sont en mémoire : ils repartent à zéro au redémarrage du serveur (voir `docs/DEPLOIEMENT.md`).
 - Pour un déploiement : définir DJANGO_SECRET_KEY, DJANGO_DEBUG=0, DJANGO_ALLOWED_HOSTS
   et faire servir les fichiers statiques et téléversés par le serveur web.
 - L'administration technique Django (/admin/) garde son apparence et son JavaScript d'origine.
@@ -121,3 +121,16 @@ icône d'onglet, verrouillage dans `/admin/` après ouverture du vote.
 - `BDE_Vote/static/css/bdevote.css`
 - `BDE_Vote/templates/accueil_provisoire.html`
 - `BDE_Vote/templates/partials/_navbar.html`
+
+## Fusion avec la version « e-mails et sécurité » (étape 13)
+
+Reprise de toutes les idées de la branche de l'équipe (commit « Emails de connexion et securite »), ajoutées à la version
+avec import strict, mots de passe affichés, journal, sauvegarde, etc. :
+
+- Lien de première connexion par e-mail, à usage unique, qui connecte directement ; arrivée sur le bulletin quand le vote est ouvert.
+  Le mot de passe provisoire reste affiché à l'écran en secours et n'est jamais envoyé par e-mail.
+- Page « Première connexion ou mot de passe oublié » (marche aussi pour un compte sans mot de passe), limitée à 3 e-mails par adresse.
+- Boutons « Envoyer le lien » (par électeur, ou tous ceux qui ne se sont jamais connectés) ; case « envoyer » à l'import et à la création d'un directeur ; commande `envoyer_liens`.
+- Blocage des tentatives de connexion aussi sur `/admin/` ; session de 30 minutes d'inactivité ; pages de vote jamais mises en cache.
+- Fichier `.env` + `.env.example` + `docs/EMAILS.md` ; e-mails de développement affichés en clair sans couper les liens.
+- Logo limité à 2 Mo (PDF : 5 Mo) avec message clair.

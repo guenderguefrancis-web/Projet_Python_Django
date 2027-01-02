@@ -4,8 +4,13 @@
 {% endif %}
 {% for champ in form %}
   <div class="mb-3">
-    <label for="{{ champ.id_for_label }}" class="form-label">{{ champ.label }}</label>
-    {{ champ }}
+    {% if champ.widget_type == "checkbox" %}
+      {# Case à cocher : toute la ligne est cliquable (cible tactile d'au moins 44 px sur téléphone) #}
+      <label class="form-check mb-0">{{ champ }} <span class="form-check-label">{{ champ.label }}</span></label>
+    {% else %}
+      <label for="{{ champ.id_for_label }}" class="form-label">{{ champ.label }}</label>
+      {{ champ }}
+    {% endif %}
     {% for erreur in champ.errors %}<div class="text-danger small mt-1">{{ erreur }}</div>{% endfor %}
     {% if champ.help_text %}<div class="form-text">{{ champ.help_text|safe }}</div>{% endif %}
   </div>
