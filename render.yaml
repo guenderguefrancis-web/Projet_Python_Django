@@ -1,0 +1,51 @@
+# Déploiement de démonstration sur Render (offre gratuite) : voir docs/RENDER.md
+# Render > New > Blueprint > choisir le dépôt et la branche. Aucun mot de passe n'est écrit ici :
+# la clé secrète et le mot de passe de démonstration sont générés par Render (onglet Environment).
+databases:
+  - name: bdevote-db
+    plan: free
+    databaseName: bdevote
+    user: bdevote
+
+services:
+  - type: web
+    name: bde-vote
+    runtime: python
+    plan: free
+    rootDir: BDE_Vote
+    buildCommand: tr -d "\r" < build.sh | bash   # fonctionne même si Windows a converti les fins de ligne
+    # Un seul processus : le compteur de tentatives de connexion est alors exact
+    startCommand: gunicorn BDE_Vote.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_PROXY_SSL
+        value: "1"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_MODE_DEMO
+        value: "1"
+      - key: DEMO_MOT_DE_PASSE
+        generateValue: true
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: bdevote-db
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: bdevote-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: bdevote-db
+          property: password
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: bdevote-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: bdevote-db
+          property: port

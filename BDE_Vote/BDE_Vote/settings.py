@@ -49,6 +49,10 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', CLE_PAR_DEFAUT)
 DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
+# Hébergement Render : la plateforme fournit elle-même le nom public du service (voir docs/RENDER.md)
+HOTE_RENDER = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
+if HOTE_RENDER and HOTE_RENDER not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(HOTE_RENDER)
 
 
 # Application definition
@@ -187,7 +191,7 @@ else:
     EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_USE_TLS = _UTILISATEUR, _MOT_DE_PASSE, _TLS
 # Adresse publique du site, utilisée dans les liens des e-mails. Vide : l'adresse de la page ouverte
 # par l'administrateur est utilisée (les commandes, elles, exigent qu'elle soit définie).
-SITE_URL = _lire('DJANGO_SITE_URL', 'SITE_URL')
+SITE_URL = _lire('DJANGO_SITE_URL', 'SITE_URL', defaut=os.environ.get('RENDER_EXTERNAL_URL', ''))
 DEFAULT_FROM_EMAIL = _lire('DJANGO_FROM_EMAIL', 'DEFAULT_FROM_EMAIL', defaut=_UTILISATEUR or 'BDE-Vote DIT <no-reply@dit.sn>')
 
 # Compteurs de tentatives de connexion (voir comptes/limitation.py). Ce cache est propre à chaque
@@ -227,6 +231,8 @@ if not DEBUG:
     if not ALLOWED_HOSTS:
         raise ImproperlyConfigured("Définissez DJANGO_ALLOWED_HOSTS (noms de domaine séparés par des virgules).")
     CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('DJANGO_CSRF_ORIGINS', '').split(',') if o]
+    if HOTE_RENDER and f'https://{HOTE_RENDER}' not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(f'https://{HOTE_RENDER}')
     if os.environ.get('DJANGO_PROXY_SSL', '0') == '1':      # derrière un proxy qui gère le HTTPS
         SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     if os.environ.get('DJANGO_HTTPS', '1') == '1':          # DJANGO_HTTPS=0 : test en local sans HTTPS
